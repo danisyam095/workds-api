@@ -1,32 +1,52 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "workds-api",
+  "name": "workds-api-local",
   "main": "src/index.ts",
   "compatibility_date": "2025-12-01",
+  "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
-  "observability": {
-    "enabled": true
+  "observability": { "enabled": true },
+  "vars": {
+    "ENVIRONMENT": "development",
+    "CORS_ORIGINS": "http://localhost:5173",
+    "BETTER_AUTH_URL": "http://localhost:8787",
+    "AUTH_TRUSTED_ORIGINS": "http://localhost:5173",
+    "R2_ACCOUNT_ID": "c5dad97130dda80e0de33ec7850d6770",
+    "R2_BUCKET_NAME": "workds-api-files-dev"
   },
+  "r2_buckets": [
+    { "binding": "FILES", "bucket_name": "workds-api-files-dev" }
+  ],
   "env": {
-    "development": {
-      "name": "workds-api-dev",
-      "workers_dev": true,
-      "vars": {
-        "ENVIRONMENT": "development",
-        "CORS_ORIGINS": "http://localhost:5173"
-      }
-    },
     "staging": {
       "name": "workds-api-staging",
       "workers_dev": true,
       "vars": {
         "ENVIRONMENT": "staging",
-        "CORS_ORIGINS": ""
-      }
+        "CORS_ORIGINS": "",
+        "BETTER_AUTH_URL": "https://workds-api-staging.workers.dev",
+        "AUTH_TRUSTED_ORIGINS": "",
+        "R2_BUCKET_NAME": "workds-api-files-staging"
+      },
+      "r2_buckets": [
+        { "binding": "FILES", "bucket_name": "workds-api-files-staging" }
+      ],
+      "triggers": { "crons": [] }
+    },
+    "production": {
+      "name": "workds-api",
+      "workers_dev": true,
+      "vars": {
+        "ENVIRONMENT": "production",
+        "CORS_ORIGINS": "",
+        "BETTER_AUTH_URL": "https://workds-api.workers.dev",
+        "AUTH_TRUSTED_ORIGINS": "",
+        "R2_BUCKET_NAME": "workds-api-files-production"
+      },
+      "r2_buckets": [
+        { "binding": "FILES", "bucket_name": "workds-api-files-production" }
+      ],
+      "triggers": { "crons": ["0 0 * * *"] }
     }
-  },
-  "vars": {
-    "ENVIRONMENT": "production",
-    "CORS_ORIGINS": ""
   }
 }

@@ -4,75 +4,72 @@ REST API for the Workds application, designed for Web, Android, and Desktop clie
 
 ## Documentation
 
-Start with the [documentation index](docs/README.md).
+Start with docs/README.md.
 
-- [Project status and implemented routes](docs/PROJECT-STATUS.md)
-- [REST API conventions](docs/API-CONVENTIONS.md)
-- [Authentication contract](docs/AUTHENTICATION.md)
-- [Cross-platform client integration](docs/CLIENT-INTEGRATION.md)
-- [Development and deployment](docs/DEVELOPMENT.md)
+- Project status: docs/PROJECT-STATUS.md
+- Database schema: docs/DATABASE-SCHEMA.md
+- Master Data API: docs/API-MASTER-DATA.md
+- API conventions: docs/API-CONVENTIONS.md
+- Authentication: docs/AUTHENTICATION.md
+- Client integration: docs/CLIENT-INTEGRATION.md
+- Development and deployment: docs/DEVELOPMENT.md
 
 Client agent skills:
+- Web: skills/web/SKILL.md
+- Android: skills/android/SKILL.md
+- Desktop: skills/desktop/SKILL.md
 
-- [Web client skill](skills/web/SKILL.md)
-- [Android client skill](skills/android/SKILL.md)
-- [Desktop client skill](skills/desktop/SKILL.md)
-
-Important: the current code only implements `GET /` and `GET /health`. Authentication, database, business endpoints, and document storage remain planned. See [Project Status](docs/PROJECT-STATUS.md) before integrating.
+Implemented API modules cover prospects and follow-ups, master data, applications and decisions, contracts, payments, documents, targets and holidays, and reports. All business routes are organized under `src/features` using a Feature-Based Modular Monolith. Runtime use requires configured Neon and R2 credentials, applied migrations, and initial operator provisioning.
 
 ## Stack
 
 - Cloudflare Workers
 - Hono
 - TypeScript
-- Neon PostgreSQL (planned)
-- Drizzle ORM (planned)
-- Better Auth (planned)
+- Neon PostgreSQL
+- Drizzle ORM
+- Better Auth
 - Resend transactional email (planned)
 
 ## Environments
 
-| Environment | Worker |
-| --- | --- |
-| Development | `workds-api-dev` |
-| Staging | `workds-api-staging` |
-| Production | `workds-api` |
+| Environment | Runtime | Cloudflare account |
+| --- | --- | --- |
+| Development | Local Wrangler at http://localhost:8787 | Not deployed |
+| Staging | Cloudflare Worker `workds-api-staging` | Dedicated Staging account |
+| Production | Cloudflare Worker `workds-api` | Dedicated Production account |
 
-All environments initially use Cloudflare Workers `workers.dev` URLs.
+Development uses the Neon Development database and the Development R2 bucket. Staging and Production use their own Neon databases, R2 buckets, and separate Cloudflare accounts.
 
 ## Local development
 
-Requirements: Node.js 22 or supported current LTS and npm.
+Requirements: Node.js 22 and npm.
 
 ```bash
 git clone https://github.com/danisyam095/workds-api.git
 cd workds-api
-npm install
+npm ci
 cp .dev.vars.example .dev.vars
+cp .env.example .env
 npm run typecheck
+npm test
 npm run dev
 ```
 
-The initial API health endpoint is available at `GET http://localhost:8787/health`.
+The local API is available at http://localhost:8787. Check `GET /health` and `GET /health/ready`.
+
+## Database commands
+
+```bash
+npm run db:generate
+npm run db:migrate
+npm run db:studio
+```
+
+Drizzle Kit reads DATABASE_URL from the untracked local .env file. Use the Neon direct endpoint for migrations and bootstrap; the local Worker uses the pooled endpoint in .dev.vars. Verify the target Neon branch before applying migrations.
 
 ## Deployment
 
-Authenticate Wrangler with the Cloudflare account:
+Only Staging and Production are deployed to Cloudflare. Deployments are manual through GitHub Actions → Deploy Worker. Configure the `staging` and `production` GitHub Environments with their own Cloudflare account ID, API token, Neon connection, R2 credentials, and Worker URL. Configure Production with required reviewers.
 
-```bash
-npx wrangler login
-```
-
-Deploy to the selected environment:
-
-```bash
-npm run deploy:dev
-npm run deploy:staging
-npm run deploy:production
-```
-
-Cloudflare Worker secrets must be configured separately for each environment. Never commit real credentials or `.dev.vars`.
-
-## Repository boundaries
-
-This is a new backend project. It does not modify or import operational data from the existing `marketing-assistant` repository.
+Never commit real credentials or `.dev.vars`. Do not deploy Development to Cloudflare.

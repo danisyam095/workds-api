@@ -4,19 +4,34 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev --env development",
+    "dev": "wrangler dev",
     "build": "wrangler deploy --dry-run --outdir=dist",
-    "deploy:dev": "wrangler deploy --env development",
     "deploy:staging": "wrangler deploy --env staging",
-    "deploy:production": "wrangler deploy",
+    "deploy:production": "wrangler deploy --env production",
     "typecheck": "tsc --noEmit",
-    "cf-typegen": "wrangler types"
+    "cf-typegen": "wrangler types",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node scripts/require-direct-database-url.mjs && drizzle-kit migrate",
+    "db:studio": "drizzle-kit studio",
+    "db:check": "drizzle-kit check",
+    "auth:bootstrap": "tsx scripts/bootstrap-operator.ts",
+    "documents:seed-requirements": "tsx scripts/seed-document-requirements.ts",
+    "test": "tsx --test tests/*.test.ts"
   },
   "dependencies": {
-    "hono": "^4.0.0"
+    "@neondatabase/serverless": "^1.0.2",
+    "drizzle-orm": "1.0.0-rc.6",
+    "hono": "^4.0.0",
+    "@better-auth/drizzle-adapter": "1.7.28",
+    "better-auth": "^1.7.25",
+    "zod": "^4.6.7",
+    "aws4fetch": "^1.0.20"
   },
   "devDependencies": {
+    "dotenv": "^16.4.7",
+    "drizzle-kit": "1.0.0-rc.6",
     "typescript": "^5.0.0",
-    "wrangler": "^4.0.0"
+    "wrangler": "^4.0.0",
+    "tsx": "^4.19.2"
   }
 }

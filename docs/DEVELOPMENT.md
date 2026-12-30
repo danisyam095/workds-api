@@ -1,71 +1,92 @@
 # Development and Deployment
 
-## Prerequisites
+## Environment topology
 
-- Node.js 22 or a supported current LTS release.
-- npm.
-- Git.
-- Cloudflare account for deployment.
-- Neon account when database work begins.
+| Environment | Runtime | Database | Cloudflare |
+|---|---|---|---|
+| Development | Local Wrangler | Neon Development | No Worker deployment |
+| Staging | Cloudflare Worker `workds-api-staging` | Neon Staging | Dedicated Staging account |
+| Production | Cloudflare Worker `workds-api` | Neon Production | Dedicated Production account |
+
+Staging and Production are isolated in separate Cloudflare accounts. Each account owns its Worker and R2 bucket. Their GitHub Actions credentials must be configured independently in the matching GitHub Environment.
 
 ## Local setup
 
 ```bash
 git clone https://github.com/danisyam095/workds-api.git
 cd workds-api
-npm install
+npm ci
 cp .dev.vars.example .dev.vars
+cp .env.example .env
 npm run typecheck
+npm test
 npm run dev
 ```
 
-The local development server is configured for the development environment. Check `GET http://localhost:8787/health`.
+The local Worker runs at http://localhost:8787. Check `GET /health` and `GET /health/ready`. The default Wrangler configuration is Development; do not pass `--env staging` or `--env production` for local work.
 
 ## Scripts
 
 | Command | Purpose |
 |---|---|
-| `npm run dev` | Run local Worker in development environment |
+| `npm run dev` | Run local Development Worker |
 | `npm run typecheck` | Run TypeScript checks |
+| `npm test` | Run runtime smoke tests |
 | `npm run build` | Cloudflare Worker dry-run build |
-| `npm run deploy:dev` | Deploy development Worker |
-| `npm run deploy:staging` | Deploy staging Worker |
-| `npm run deploy:production` | Deploy production Worker |
+| `npm run db:check` | Validate Drizzle migration chain |
+| `npm run db:generate` | Generate schema migration |
+| `npm run db:migrate` | Apply migrations (direct DATABASE_URL required) |
+| `npm run db:studio` | Open Drizzle Studio |
+| `npm run auth:bootstrap` | Provision the first operator account (one time) |
+| `npm run documents:seed-requirements` | Seed and verify the 34 document slots |
 
-## Cloudflare environments
+There is no Development deploy command. Staging and Production deploy only through the manual GitHub Actions workflow.
 
-| Environment | Worker name |
-|---|---|
-| Development | `workds-api-dev` |
-| Staging | `workds-api-staging` |
-| Production | `workds-api` |
+## Neon database
 
-Each environment must have isolated database credentials and server secrets. Never point staging or production at the development database.
+The Worker uses the Neon serverless driver over WebSockets with Drizzle ORM. Use the Neon pooled endpoint for runtime in `.dev.vars`; use the direct endpoint in `.env` for migration and bootstrap. Both files are local and must never be committed.
 
-## Secrets
+Before migration, verify the Neon project and branch. The baseline migrations and 34 document requirement slots have already been applied to the isolated Development, Staging, and Production databases. Do not point one environment at another environment's database.
 
-Use local `.dev.vars` for local secrets and Wrangler secrets for deployed Workers. Never commit actual values.
+## Better Auth
 
-Planned secret names (only add when their integrations are implemented):
-- `DATABASE_URL`
-- `BETTER_AUTH_SECRET`
-- `RESEND_API_KEY`
+Local runtime values in `.dev.vars`:
+- `BETTER_AUTH_URL=http://localhost:8787`
+- `BETTER_AUTH_SECRET` (unique random value, minimum 32 characters)
+- `AUTH_TRUSTED_ORIGINS` (comma-separated exact origins)
+- `DATABASE_URL` (Neon Development pooled endpoint)
 
-Planned non-secret variables:
-- `CORS_ORIGINS`
-- `APP_BASE_URL`
-- `EMAIL_FROM`
-- `EMAIL_REPLY_TO`
+The auth route is mounted at `/api/auth/*`. Public sign-up is disabled. After applying migrations, set `ADMIN_USER_EMAIL`, `ADMIN_USER_NAME`, and `ADMIN_USER_PASSWORD` in the local `.env` file and run `npm run auth:bootstrap` once against Neon Development using the direct endpoint. The script refuses to add an account if users already exist. Remove the temporary password from `.env` after bootstrap.
 
-## Deployment safety
+## Runtime secrets
 
-- Run typecheck and build before deployment.
-- Deploy development first.
-- Verify health and relevant smoke tests.
-- Promote to staging only after development validation.
-- Production deployment requires an explicit release decision and verified environment secrets.
-- Do not claim a Worker is deployed until the deployment command succeeds and its URL is tested.
+Local Development secrets are stored in the untracked `.dev.vars`. Staging and Production secrets are configured as GitHub Environment secrets and pushed to their respective Worker during deployment.
 
-## Free-tier policy
+Required secrets per environment:
+- `DATABASE_URL`: Neon pooled connection string for that environment.
+- `BETTER_AUTH_SECRET`: unique stable random secret (do not reuse across environments).
+- `R2_ACCOUNT_ID`: Cloudflare account ID used by the R2 S3 API.
+- `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`: R2 credentials scoped to that environment's bucket.
+- `DOCUMENT_CLEANUP_SECRET`: unique random cleanup endpoint secret.
 
-Prefer free tiers during development, but verify current provider limits and account eligibility before relying on them. Do not weaken privacy, authentication, backups, or document access controls to remain within a free quota. Production use must be evaluated separately from a development prototype.
+## GitHub Actions deployment
+
+The manual workflow accepts only `staging` or `production`. Configure two GitHub Environments with the exact names `staging` and `production`.
+
+Required **Environment secrets** in each:
+- `CLOUDFLARE_API_TOKEN`: token for that environment's Cloudflare account, with permission to edit Workers and configure Worker secrets.
+- `CLOUDFLARE_ACCOUNT_ID`: that Cloudflare account ID.
+- `DATABASE_URL`: matching Neon pooled connection string.
+- `BETTER_AUTH_SECRET`: unique per environment.
+- `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`: credentials from that account's R2 bucket.
+- `DOCUMENT_CLEANUP_SECRET`: unique per environment.
+
+Required **Environment variables** in each:
+- `R2_ACCOUNT_ID`: same Cloudflare account ID used by the Worker R2 signer.
+- `WORKER_BASE_URL`: full HTTPS URL of the deployed Worker, used for smoke tests.
+
+The workflow runs typecheck, tests, migration consistency, and build before deploying. It then sets runtime secrets and tests `/health` and `/health/ready`. Add required reviewers to the Production GitHub Environment.
+
+Create the R2 bucket `workds-api-files-staging` in the Staging Cloudflare account and `workds-api-files-production` in the Production Cloudflare account before deployment. The R2 binding in Wrangler must match the bucket name in its account. Set bucket CORS to the actual client origins before browser uploads are enabled.
+
+Do not claim an environment is live until its Worker deployment and live health/readiness checks succeed.

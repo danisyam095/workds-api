@@ -8,16 +8,18 @@ description: Integrate or maintain the Workds Web client against workds-api. Use
 ## Read these sources first
 
 1. `docs/PROJECT-STATUS.md`
-2. `docs/API-CONVENTIONS.md`
-3. `docs/AUTHENTICATION.md`
-4. `docs/CLIENT-INTEGRATION.md)
+2. `docs/API-PROSPECTS.md` when working on prospect/follow-up flows.
+3. `docs/API-MASTER-DATA.md` when working on members, guarantors, partners, or vehicles.
+4. `docs/API-CONVENTIONS.md`
+5. `docs/AUTHENTICATION.md`
+6. `docs/CLIENT-INTEGRATION.md`
 
 ## Non-negotiable rules
 
 - The API is the source of truth for business rules, status transitions, calculations, and authorization.
 - Never connect the Web client directly to Neon or R2 using server credentials.
 - Never put Better Auth session tokens in localStorage or sessionStorage.
-- Use the cookie-based session flow once Better Auth is implemented.
+- The Better Auth cookie handler is mounted at /api/auth/*. Use cookie-based sessions after the Neon database, migrations, operator bootstrap, and end-to-end auth tests are complete.
 - Use credentialed fetch requests for cross-origin cookie authentication.
 - CORS and Better Auth trusted origins are separate configuration requirements.
 - Do not assume planned endpoints exist. Check the current API implementation and Project Status.
@@ -39,7 +41,7 @@ description: Integrate or maintain the Workds Web client against workds-api. Use
 
 ## Authentication
 
-Use Better Auth's documented client integration after the dependency and server configuration are present. Do not manually recreate Better Auth sign-in, sign-out, verification, or password-reset endpoints from memory. Check the installed version's generated types and documentation.
+Use Better Auth's documented client integration. The server handler and configuration are present, but login is not operational until the database is migrated and the initial operator is provisioned. Do not manually recreate Better Auth sign-in, sign-out, verification, or password-reset endpoints from memory. Check the installed version's generated types and documentation.
 
 ## Business workflows
 

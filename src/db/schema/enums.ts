@@ -1,0 +1,20 @@
+import { pgEnum } from 'drizzle-orm/pg-core';
+const religionValues = ['ISLAM', 'PROTESTANT', 'CATHOLIC', 'HINDU', 'BUDDHIST', 'CONFUCIAN', 'OTHER'] as const;
+
+export const ProspectStatusEnum = pgEnum('prospect_status', ['ACTIVE', 'READY_FOR_APPLICATION', 'AWAITING_DECISION', 'COMPLETED', 'CANCELED']);
+export const FollowUpOutcomeEnum = pgEnum('follow_up_outcome', ['INTERESTED', 'READY_TO_APPLY', 'NOT_INTERESTED', 'CONSIDERING', 'NEGOTIATING', 'UNREACHABLE', 'CANCELED']);
+export const FollowUpMethodEnum = pgEnum('follow_up_method', ['CHAT', 'PHONE', 'VISIT']);
+export const GenderEnum = pgEnum('gender', ['MALE', 'FEMALE']);
+export const MaritalStatusEnum = pgEnum('marital_status', ['SINGLE', 'MARRIED', 'DIVORCED', 'WIDOW', 'WIDOWER']);
+export const ReligionEnum = pgEnum('religion', religionValues);
+export const IncomeTypeEnum = pgEnum('income_type', ['FIXED', 'VARIABLE']);
+export const ApplicationTypeEnum = pgEnum('application_type', ['NEW', 'REPEAT_ORDER']);
+export const ApplicationSourceEnum = pgEnum('application_source', ['NEW', 'PARTNER', 'REFERRAL', 'REPEAT_ORDER', 'TMC', 'BLAST']);
+export const ContractStatusEnum = pgEnum('contract_status', ['ACTIVE', 'PAID_OFF']);
+export const ContractClosureSourceEnum = pgEnum('contract_closure_source', ['PAYMENT', 'TOP_UP']);
+export const DecisionOutcomeEnum = pgEnum('decision_outcome', ['APPROVED', 'APPROVED_WITH_CHANGES', 'REJECTED', 'CANCELED']);
+export const PaymentMethodEnum = pgEnum('payment_method', ['PRINT_RV', 'OFFICE', 'RETAIL', 'TRANSFER']);
+export const HousingStatusEnum = pgEnum('housing_status', ['OWNED', 'PARENTS', 'FAMILY', 'RENTED', 'EMPLOYER_PROVIDED']);
+export const GuarantorRelationshipEnum = pgEnum('guarantor_relationship', ['PARENT', 'SPOUSE', 'CHILD', 'SIBLING', 'OTHER_RELATIVE', 'OTHER']);
+export const DocumentStatusEnum = pgEnum('document_status', ['PENDING_UPLOAD', 'FAILED', 'ACTIVE', 'DELETED', 'PURGE_PENDING', 'PURGED']);
+export const DocumentOwnerTypeEnum = pgEnum('document_owner_type', ['PROJECTION', 'FOLLOW_UP', 'APPLICATION', 'DECISION', 'PAYMENT', 'PARTNER']);

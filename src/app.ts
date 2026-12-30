@@ -1,4 +1,8 @@
 import { Hono } from "hono";
+import { prospectsRoutes, membersRoutes, guarantorsRoutes, partnersRoutes, vehiclesRoutes, applicationDecisionsRoutes, applicationsRoutes, contractsRoutes, paymentsRoutes, targetsCalendarRoutes, reportsRoutes, documentsRoutes } from "./features";
+import { sql } from "drizzle-orm";
+import { createDb } from "./db";
+import { createAuth } from "./auth";
 import { cors } from "hono/cors";
 import type { Bindings } from "./env";
 
@@ -16,12 +20,61 @@ app.use(
 
       return allowedOrigins.includes(origin) ? origin : undefined;
     },
-    allowMethods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowHeaders: ["Content-Type", "Authorization"],
     credentials: true,
+    exposeHeaders: ["set-auth-token"],
     maxAge: 600,
   }),
 );
+
+app.get("/api/v1/me", async (context) => {
+  const { auth, pool } = createAuth(context.env);
+  try {
+    const current = await auth.api.getSession({
+      headers: context.req.raw.headers,
+    });
+
+    if (!current) {
+      return context.json(
+        {
+          success: false,
+          error: {
+            code: "UNAUTHENTICATED",
+            message: "Sesi tidak valid atau sudah berakhir.",
+          },
+        },
+        401,
+      );
+    }
+
+    return context.json({
+      success: true,
+      data: {
+        user: {
+          id: current.user.id,
+          name: current.user.name,
+          email: current.user.email,
+          emailVerified: current.user.emailVerified,
+        },
+        session: {
+          expiresAt: current.session.expiresAt,
+        },
+      },
+    });
+  } finally {
+    await pool.end();
+  }
+});
+
+app.on(["GET", "POST"], "/api/auth/*", async (context) => {
+  const { auth, pool } = createAuth(context.env);
+  try {
+    return await auth.handler(context.req.raw);
+  } finally {
+    await pool.end();
+  }
+});
 
 app.get("/", (context) =>
   context.json({
@@ -30,6 +83,39 @@ app.get("/", (context) =>
     status: "running",
   }),
 );
+
+app.get("/health/ready", async (context) => {
+  let pool: ReturnType<typeof createDb>["pool"] | undefined;
+
+  try {
+    const connection = createDb(context.env);
+    pool = connection.pool;
+    await connection.db.execute(sql`select 1`);
+
+    return context.json({
+      success: true,
+      data: {
+        status: "ready",
+        database: "connected",
+      },
+    });
+  } catch {
+    return context.json(
+      {
+        success: false,
+        error: {
+          code: "SERVICE_UNAVAILABLE",
+          message: "Database belum tersedia atau belum dikonfigurasi.",
+        },
+      },
+      503,
+    );
+  } finally {
+    if (pool) {
+      await pool.end();
+    }
+  }
+});
 
 app.get("/health", (context) =>
   context.json({
@@ -41,6 +127,19 @@ app.get("/health", (context) =>
     },
   }),
 );
+
+app.route("/api/v1", prospectsRoutes);
+app.route("/api/v1", membersRoutes);
+app.route("/api/v1", guarantorsRoutes);
+app.route("/api/v1", partnersRoutes);
+app.route("/api/v1", vehiclesRoutes);
+app.route("/api/v1", applicationsRoutes);
+app.route("/api/v1", applicationDecisionsRoutes);
+app.route("/api/v1", contractsRoutes);
+app.route("/api/v1", paymentsRoutes);
+app.route("/api/v1", targetsCalendarRoutes);
+app.route("/api/v1", reportsRoutes);
+app.route("/api/v1", documentsRoutes);
 
 app.notFound((context) =>
   context.json(
@@ -57,7 +156,7 @@ app.notFound((context) =>
 
 app.onError((error, context) => {
   console.error("Unhandled API error", {
-    message: error.message,
+    name: error.name,
     path: context.req.path,
     method: context.req.method,
   });

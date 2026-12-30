@@ -6,7 +6,7 @@ All clients integrate with the same API host and server-side business rules.
 
 - API root: environment-specific Worker URL.
 - Planned application API prefix: `/api/v1`.
-- Planned Better Auth mount: `/api/auth`.
+- Better Auth mount: `/api/auth/*` (handler configured; requires database migration and initial operator bootstrap).
 - Use HTTPS except local development.
 - Do not connect clients directly to Neon PostgreSQL or R2 credentials.
 - Do not embed server secrets in client applications.
@@ -25,7 +25,7 @@ All clients integrate with the same API host and server-side business rules.
 
 ## Android
 
-- Use the shared account system and Better Auth native-client bearer flow once implemented.
+- Use the shared account system and Better Auth native-client bearer flow after database migration, initial operator bootstrap, and end-to-end authentication tests pass.
 - Store session credentials using Android Keystore-backed encrypted storage.
 - Never store bearer tokens in plain SharedPreferences, logs, analytics, crash reports, or backups without appropriate protection.
 - Send the bearer token in the Authorization header over HTTPS.
