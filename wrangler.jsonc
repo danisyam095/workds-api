@@ -14,7 +14,9 @@
       "workers_dev": true,
       "vars": {
         "ENVIRONMENT": "development",
-        "CORS_ORIGINS": "http://localhost:5173"
+        "CORS_ORIGINS": "http://localhost:5173",
+        "BETTER_AUTH_URL": "https://workds-api-dev.workds00.workers.dev",
+        "AUTH_TRUSTED_ORIGINS": "https://workds-api-dev.workds00.workers.dev"
       }
     },
     "staging": {
@@ -22,12 +24,16 @@
       "workers_dev": true,
       "vars": {
         "ENVIRONMENT": "staging",
-        "CORS_ORIGINS": ""
+        "CORS_ORIGINS": "",
+        "BETTER_AUTH_URL": "https://workds-api-staging.workds00.workers.dev",
+        "AUTH_TRUSTED_ORIGINS": "https://workds-api-staging.workds00.workers.dev"
       }
     }
   },
   "vars": {
     "ENVIRONMENT": "production",
-    "CORS_ORIGINS": ""
+    "CORS_ORIGINS": "",
+    "BETTER_AUTH_URL": "https://workds-api.workds00.workers.dev",
+    "AUTH_TRUSTED_ORIGINS": "https://workds-api.workds00.workers.dev"
   }
 }
