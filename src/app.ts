@@ -9,6 +9,7 @@ import partnersRoutes from "./routes/partners";
 import vehiclesRoutes from "./routes/vehicles";
 import applicationDecisionsRoutes from "./routes/application-decisions";
 import applicationsRoutes from "./routes/applications";
+import contractsRoutes from "./routes/contracts";
 import { cors } from "hono/cors";
 import type { Bindings } from "./env";
 
@@ -141,6 +142,7 @@ app.route("/api/v1", partnersRoutes);
 app.route("/api/v1", vehiclesRoutes);
 app.route("/api/v1", applicationsRoutes);
 app.route("/api/v1", applicationDecisionsRoutes);
+app.route("/api/v1", contractsRoutes);
 
 app.notFound((context) =>
   context.json(
