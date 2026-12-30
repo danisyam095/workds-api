@@ -65,7 +65,7 @@ router.get("/reports/performance", async (context) =>
         .innerJoin(applicationDecisions, eq(applicationDecisions.id, contracts.applicationDecisionId))
         .where(lte(contracts.bookingDate, asOf)),
       database.select({ date: holidays.date }).from(holidays)
-        .where(and(gte(holidays.date, yearStart), lte(holidays.date, asOf))),
+        .where(and(gte(holidays.date, monthStart), lte(holidays.date, new Date(Date.UTC(year, month + 1, 0))))),
       database.select().from(monthlyTargets)
         .where(and(
           eq(monthlyTargets.year, year),
