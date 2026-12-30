@@ -1,11 +1,14 @@
 import { Hono } from "hono";
-import { and, eq } from "drizzle-orm";
+import { and, count, desc, eq, sum } from "drizzle-orm";
 import { z } from "zod";
 import {
   applicationDecisions,
   applications,
   contracts,
+  applications,
+  applicationDecisions,
   installmentSchedules,
+  payments,
   members,
   prospects,
 } from "../db/schema";
@@ -193,6 +196,103 @@ router.post("/applications/:id/contract", async (context) =>
       }
       throw error;
     }
+  }),
+);
+
+
+function serializeContractRow<T extends object>(row: T) {
+  return Object.fromEntries(Object.entries(row).map(([key, value]) => [
+    key, typeof value === "bigint" ? value.toString() : value,
+  ]));
+}
+
+router.get("/contracts", async (context) =>
+  withOperator(context, async (database) => {
+    const parsed = z.object({
+      status: z.enum(["ACTIVE", "PAID_OFF"]).optional(),
+      page: z.coerce.number().int().min(1).default(1),
+      pageSize: z.coerce.number().int().refine((value) => [20, 50, 100].includes(value)).default(20),
+    }).safeParse(context.req.query());
+    if (!parsed.success) return context.json({ success: false, error: { code: "VALIDATION_ERROR", message: "Parameter daftar Kontrak tidak valid.", details: parsed.error.issues } }, 422);
+    const conditions = parsed.data.status ? [eq(contracts.status, parsed.data.status)] : [];
+    const rows = await database.select({
+      id: contracts.id,
+      applicationId: contracts.applicationId,
+      bookingDate: contracts.bookingDate,
+      status: contracts.status,
+      closureSource: contracts.closureSource,
+      contractNumber: applicationDecisions.contractNumber,
+      finalLoanAmount: applicationDecisions.finalLoanAmount,
+      memberName: applications.memberSnapshotName,
+      memberNationalId: applications.memberSnapshotNationalId,
+      vehiclePlate: applications.vehicleSnapshotLicensePlate,
+    }).from(contracts)
+      .innerJoin(applications, eq(applications.id, contracts.applicationId))
+      .innerJoin(applicationDecisions, eq(applicationDecisions.id, contracts.applicationDecisionId))
+      .where(conditions.length ? and(...conditions) : undefined)
+      .orderBy(desc(contracts.bookingDate), desc(contracts.createdAt), desc(contracts.id))
+      .limit(parsed.data.pageSize).offset((parsed.data.page - 1) * parsed.data.pageSize);
+    const [total] = await database.select({ total: count() }).from(contracts)
+      .where(conditions.length ? and(...conditions) : undefined);
+    return context.json({
+      success: true,
+      data: rows.map((row) => serializeContractRow(row)),
+      pagination: { page: parsed.data.page, pageSize: parsed.data.pageSize, total: total?.total ?? 0, totalPages: Math.ceil((total?.total ?? 0) / parsed.data.pageSize) },
+    });
+  }),
+);
+
+router.get("/contracts/:id", async (context) =>
+  withOperator(context, async (database) => {
+    const id = z.string().uuid().safeParse(context.req.param("id"));
+    if (!id.success) return context.json({ success: false, error: { code: "VALIDATION_ERROR", message: "ID Kontrak tidak valid." } }, 422);
+    const [contract] = await database.select({
+      id: contracts.id,
+      applicationId: contracts.applicationId,
+      applicationDecisionId: contracts.applicationDecisionId,
+      bookingDate: contracts.bookingDate,
+      status: contracts.status,
+      closureSource: contracts.closureSource,
+      contractNumber: applicationDecisions.contractNumber,
+      finalLoanAmount: applicationDecisions.finalLoanAmount,
+      finalTenorMonths: applicationDecisions.finalTenorMonths,
+      finalMonthlyInstallmentAmount: applicationDecisions.finalMonthlyInstallmentAmount,
+      firstDueDate: applicationDecisions.firstDueDate,
+      memberName: applications.memberSnapshotName,
+      memberNationalId: applications.memberSnapshotNationalId,
+      vehiclePlate: applications.vehicleSnapshotLicensePlate,
+    }).from(contracts)
+      .innerJoin(applications, eq(applications.id, contracts.applicationId))
+      .innerJoin(applicationDecisions, eq(applicationDecisions.id, contracts.applicationDecisionId))
+      .where(eq(contracts.id, id.data)).limit(1);
+    if (!contract) return context.json({ success: false, error: { code: "NOT_FOUND", message: "Kontrak tidak ditemukan." } }, 404);
+    const schedules = await database.select({
+      id: installmentSchedules.id,
+      installmentNumber: installmentSchedules.installmentNumber,
+      dueDate: installmentSchedules.dueDate,
+      amount: installmentSchedules.amount,
+    }).from(installmentSchedules).where(eq(installmentSchedules.contractId, id.data))
+      .orderBy(installmentSchedules.installmentNumber);
+    const paymentRows = await database.select({
+      scheduleId: payments.installmentScheduleId,
+      paidAmount: sum(payments.amount),
+    }).from(payments)
+      .innerJoin(installmentSchedules, eq(installmentSchedules.id, payments.installmentScheduleId))
+      .where(eq(installmentSchedules.contractId, id.data))
+      .groupBy(payments.installmentScheduleId);
+    const paid = new Map(paymentRows.map((row) => [row.scheduleId, BigInt(row.paidAmount ?? "0")]));
+    return context.json({
+      success: true,
+      data: {
+        contract: serializeContractRow(contract),
+        installments: schedules.map((schedule) => ({
+          ...serializeContractRow(schedule),
+          paidAmount: (paid.get(schedule.id) ?? 0n).toString(),
+          remainingAmount: (schedule.amount - (paid.get(schedule.id) ?? 0n) > 0n
+            ? schedule.amount - (paid.get(schedule.id) ?? 0n) : 0n).toString(),
+        })),
+      },
+    });
   }),
 );
 
