@@ -2,6 +2,11 @@
 
 Dokumen adalah data privat. Semua route normal memerlukan sesi operator Better Auth. Binary disimpan di R2 privat; PostgreSQL menyimpan metadata, attachment, requirement, dan audit.
 
+## Read slots and attachments
+
+- `GET /api/v1/documents/requirements?ownerType=APPLICATION` returns the current slot configuration.
+- `GET /api/v1/documents/owners/:ownerType/:ownerId` returns slot counts and document attachment metadata for an owner.
+
 ## Upload lifecycle
 
 1. Client mengoptimalkan JPEG/JPG, PNG, atau WebP menjadi WebP quality 82, sisi terpanjang maksimal 2560 px, menghapus EXIF, dan membatasi hasil maksimal 10 MB. File asli tidak boleh menjadi fallback.
