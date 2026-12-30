@@ -34,6 +34,7 @@ The local Worker is available at http://localhost:8787. Check GET /health and GE
 | npm run db:migrate | Apply migrations (direct DATABASE_URL required) |
 | npm run db:studio | Open Drizzle Studio |
 | npm run auth:bootstrap | Provision the first operator account (one time) |
+| npm run documents:seed-requirements | Seed and verify the 34 document slots on the selected database |
 | npm run deploy:dev | Deploy development Worker |
 | npm run deploy:staging | Deploy staging Worker |
 | npm run deploy:production | Deploy production Worker |
@@ -48,7 +49,7 @@ Use two local environment files:
 
 Both use the same variable name DATABASE_URL, but the values may differ by task. Never commit either file.
 
-Before migration, verify the Neon project and branch in the Console. The db:migrate script rejects Neon pooled hostnames. Run migrations only against the intended development branch first. The checked-in baseline migration includes schema DDL, business triggers/functions, and the static document requirement configuration; it does not import operational rows.
+Before migration, verify the Neon project and branch in the Console. The db:migrate script rejects Neon pooled hostnames. Run migrations only against the intended development branch first. The checked-in migrations create schema DDL, business triggers/functions, and document requirement tables; they do not import operational rows. After applying migrations to an environment, run `npm run documents:seed-requirements` with that environment's direct Neon URL to idempotently seed and verify the 34 runtime document slots.
 
 ## Better Auth
 
@@ -76,6 +77,9 @@ Use local .dev.vars for local secrets and Wrangler secrets for deployed Workers.
 Secret names:
 - DATABASE_URL
 - BETTER_AUTH_SECRET
+- R2_ACCESS_KEY_ID
+- R2_SECRET_ACCESS_KEY
+- DOCUMENT_CLEANUP_SECRET
 
 Non-secret variables:
 - CORS_ORIGINS
@@ -104,6 +108,8 @@ Configure these repository secrets:
 Configure these secrets separately in each GitHub environment (`development`, `staging`, and `production`):
 - `DATABASE_URL`: that environment's Neon pooled connection string for database `workds_api`.
 - `BETTER_AUTH_SECRET`: a unique, stable random secret of at least 32 characters. Do not reuse it across environments.
+- `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`: R2 S3 credentials scoped to that environment's bucket only. Create a separate R2 API token for each bucket with object read/write permissions.
+- `DOCUMENT_CLEANUP_SECRET`: a unique random secret used by the daily Worker cleanup invocation. Generate with `openssl rand -base64 32`.
 
 Generate each Better Auth secret locally with `openssl rand -base64 32`. Never paste credentials into issues, pull requests, chat, or committed files. For production, configure GitHub Environment required reviewers before running the workflow.
 
@@ -111,5 +117,7 @@ The current Workers.dev URLs are:
 - Development: https://workds-api-dev.workds00.workers.dev
 - Staging: https://workds-api-staging.workds00.workers.dev
 - Production: https://workds-api.workds00.workers.dev
+
+R2 buckets `workds-api-files-dev`, `workds-api-files-staging`, and `workds-api-files-production` have been created in the Cloudflare account and their CORS allowlists are configured for the current Worker origins (Development also allows `http://localhost:5173`). Wrangler config binds the corresponding bucket per environment. No R2 access keys are stored in the repository. The requirement seed must be run separately against each database after migration.
 
 The deploy workflow does not create the initial operator account. After Development is deployed, run the one-time bootstrap locally using the Neon direct connection string and the `ADMIN_USER_EMAIL`, `ADMIN_USER_NAME`, and `ADMIN_USER_PASSWORD` values described above. Do not put the direct connection string in the Worker runtime secret.
