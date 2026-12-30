@@ -91,3 +91,25 @@ Non-secret variables:
 - Promote to staging only after development validation.
 - Production deployment requires explicit release approval and verified environment secrets.
 - Do not claim a Worker is deployed until deployment succeeds and its URL is tested.
+
+
+## GitHub Actions deployment
+
+The `.github/workflows/deploy.yml` workflow is manual-only. Select one environment in Actions → Deploy Worker → Run workflow. It validates TypeScript, Drizzle migration consistency, and the Worker build before deployment, configures runtime secrets, then checks `/health` and `/health/ready`.
+
+Configure these repository secrets:
+- `CLOUDFLARE_API_TOKEN`: token with permission to edit Workers scripts for the account.
+- `CLOUDFLARE_ACCOUNT_ID`: Cloudflare account ID.
+
+Configure these secrets separately in each GitHub environment (`development`, `staging`, and `production`):
+- `DATABASE_URL`: that environment's Neon pooled connection string for database `workds_api`.
+- `BETTER_AUTH_SECRET`: a unique, stable random secret of at least 32 characters. Do not reuse it across environments.
+
+Generate each Better Auth secret locally with `openssl rand -base64 32`. Never paste credentials into issues, pull requests, chat, or committed files. For production, configure GitHub Environment required reviewers before running the workflow.
+
+The current Workers.dev URLs are:
+- Development: https://workds-api-dev.workds00.workers.dev
+- Staging: https://workds-api-staging.workds00.workers.dev
+- Production: https://workds-api.workds00.workers.dev
+
+The deploy workflow does not create the initial operator account. After Development is deployed, run the one-time bootstrap locally using the Neon direct connection string and the `ADMIN_USER_EMAIL`, `ADMIN_USER_NAME`, and `ADMIN_USER_PASSWORD` values described above. Do not put the direct connection string in the Worker runtime secret.
