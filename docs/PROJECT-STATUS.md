@@ -37,7 +37,9 @@ The API is designed for Web, Android, and Desktop with one shared account system
 | GET, POST | /api/v1/partners | List and create partners |
 | GET, PATCH | /api/v1/partners/:id | Read and update partner |
 | GET, POST | /api/v1/vehicles | List and create vehicles |
+| GET | /api/v1/applications | List applications with decision and contract summary |
 | POST | /api/v1/applications | Submit an application atomically from a ready prospect |
+| GET | /api/v1/applications/:id | Read immutable application snapshot and related decision/contract |
 | GET | /api/v1/applications/:id/decision | Read an application decision |
 | PUT | /api/v1/applications/:id/decision | Create or update an application decision before contract lock |
 | POST | /api/v1/applications/:id/contract | Record a manually confirmed contract and create its installment schedules atomically |
