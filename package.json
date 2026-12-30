@@ -14,7 +14,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node scripts/require-direct-database-url.mjs && drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
-    "db:check": "drizzle-kit check"
+    "db:check": "drizzle-kit check",
+    "auth:bootstrap": "tsx scripts/bootstrap-operator.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.2",
@@ -27,6 +28,7 @@
     "dotenv": "^16.4.7",
     "drizzle-kit": "1.0.0-rc.6",
     "typescript": "^5.0.0",
-    "wrangler": "^4.0.0"
+    "wrangler": "^4.0.0",
+    "tsx": "^4.19.2"
   }
 }
