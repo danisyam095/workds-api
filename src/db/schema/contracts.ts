@@ -1,3 +1,4 @@
+import { createUuidV7 } from "../id";
 import { sql } from 'drizzle-orm';
 import { check, date, foreignKey, index, pgTable, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { ContractClosureSourceEnum, ContractStatusEnum } from './enums';
@@ -5,7 +6,7 @@ import { applications } from './applications';
 import { applicationDecisions } from './application-decisions';
 
 export const contracts = pgTable('contracts', {
-	id: uuid('id').notNull().primaryKey(),
+	id: uuid('id').notNull().primaryKey().$defaultFn(createUuidV7),
 	applicationId: uuid('application_id').notNull().unique('contracts_application_id_key'),
 	applicationDecisionId: uuid('application_decision_id').notNull(),
 	bookingDate: date('booking_date', { mode: 'date' }).notNull(),
