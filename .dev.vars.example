@@ -2,3 +2,4 @@
 # Do not commit .dev.vars or real credentials.
 
 CORS_ORIGINS=http://localhost:5173
+DATABASE_URL=
