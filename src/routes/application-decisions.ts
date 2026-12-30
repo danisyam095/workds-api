@@ -64,31 +64,6 @@ function dateString(value: Date | null) {
   return value ? value.toISOString().slice(0, 10) : null;
 }
 
-async function findMissingRequiredSlots(database: Parameters<Parameters<typeof withOperator>[1]>[0], applicationId: string) {
-  const requirements = await database
-    .select({ id: documentRequirements.id, slotCode: documentRequirements.slotCode, minFiles: documentRequirements.minFiles })
-    .from(documentRequirements)
-    .where(eq(documentRequirements.ownerType, "APPLICATION"));
-  const required = requirements.filter((item) => item.minFiles > 0);
-  if (required.length === 0) return [];
-
-  const attached = await database
-    .select({
-      requirementId: documentAttachments.requirementId,
-      documentId: documents.id,
-    })
-    .from(documentAttachments)
-    .innerJoin(documents, eq(documents.id, documentAttachments.documentId))
-    .where(and(
-      eq(documentAttachments.applicationId, applicationId),
-      eq(documentAttachments.isActive, true),
-      eq(documents.status, "ACTIVE"),
-    ));
-
-  const counts = new Map<string, number>();
-  for (const item of attached) counts.set(item.requirementId, (counts.get(item.requirementId) ?? 0) + 1);
-  return required.filter((item) => (counts.get(item.id) ?? 0) < item.minFiles).map((item) => item.slotCode);
-}
 
 router.put("/applications/:id/decision", (context) =>
   withOperator(context, async (database) => {
@@ -137,7 +112,29 @@ router.put("/applications/:id/decision", (context) =>
         return { kind: "locked" as const };
       }
 
-      const missingSlots = await findMissingRequiredSlots(transaction, id.data);
+      const requirements = await transaction
+        .select({
+          id: documentRequirements.id,
+          slotCode: documentRequirements.slotCode,
+          minFiles: documentRequirements.minFiles,
+        })
+        .from(documentRequirements)
+        .where(eq(documentRequirements.ownerType, "APPLICATION"));
+      const required = requirements.filter((item) => item.minFiles > 0);
+      const attached = required.length === 0 ? [] : await transaction
+        .select({ requirementId: documentAttachments.requirementId })
+        .from(documentAttachments)
+        .innerJoin(documents, eq(documents.id, documentAttachments.documentId))
+        .where(and(
+          eq(documentAttachments.applicationId, id.data),
+          eq(documentAttachments.isActive, true),
+          eq(documents.status, "ACTIVE"),
+        ));
+      const counts = new Map<string, number>();
+      for (const item of attached) counts.set(item.requirementId, (counts.get(item.requirementId) ?? 0) + 1);
+      const missingSlots = required
+        .filter((item) => (counts.get(item.id) ?? 0) < item.minFiles)
+        .map((item) => item.slotCode);
       if (missingSlots.length > 0) return { kind: "documents_incomplete" as const, missingSlots };
 
       const approved = "contractNumber" in value;
