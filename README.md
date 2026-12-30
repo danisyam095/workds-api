@@ -18,15 +18,15 @@ Client agent skills:
 - [Android client skill](skills/android/SKILL.md)
 - [Desktop client skill](skills/desktop/SKILL.md)
 
-Important: the current code only implements `GET /` and `GET /health`. Authentication, database, business endpoints, and document storage remain planned. See [Project Status](docs/PROJECT-STATUS.md) before integrating.
+Important: implemented endpoints are `GET /`, `GET /health`, and `GET /health/ready`. Database runtime scaffolding is present, but no database URL, business schema, migrations, authentication, business endpoints, or document storage are configured yet. See [Project Status](docs/PROJECT-STATUS.md) before integrating.
 
 ## Stack
 
 - Cloudflare Workers
 - Hono
 - TypeScript
-- Neon PostgreSQL (planned)
-- Drizzle ORM (planned)
+- Neon PostgreSQL (driver scaffolded)
+- Drizzle ORM (runtime and migration tooling scaffolded)
 - Better Auth (planned)
 - Resend transactional email (planned)
 
