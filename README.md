@@ -19,7 +19,7 @@ Client agent skills:
 - Android: skills/android/SKILL.md
 - Desktop: skills/desktop/SKILL.md
 
-Implemented endpoints include GET /, GET /health, GET /health/ready, GET /api/v1/me, the prospect/follow-up routes, and the Better Auth handler at /api/auth/*. Authentication and prospect/follow-up routes require a configured Neon database, applied migrations, and initial operator provisioning. Other business modules and document storage remain unimplemented.
+Implemented API modules cover prospects and follow-ups, master data, applications and decisions, contracts, payments, documents, targets and holidays, and reports. All business routes are organized under `src/features` using a Feature-Based Modular Monolith. Runtime use requires configured Neon and R2 credentials, applied migrations, and initial operator provisioning.
 
 ## Stack
 
@@ -62,7 +62,7 @@ npm run db:migrate
 npm run db:studio
 ```
 
-Drizzle Kit reads DATABASE_URL from a local, untracked .env file. Verify the target Neon branch before applying migrations. The initial migration and required database triggers still need to be generated/reviewed and tested before any Neon environment is considered ready.
+Drizzle Kit reads DATABASE_URL from a local, untracked .env file. Verify the target Neon branch before applying migrations. The baseline migrations and document requirement slots are already applied to the isolated Development, Staging, and Production Neon projects. Verify the selected environment before running any migration.
 
 ## Deployment
 
