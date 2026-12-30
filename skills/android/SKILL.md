@@ -18,7 +18,7 @@ description: Integrate or maintain the Workds Android client against workds-api.
 - Never connect Android directly to Neon or R2 using server credentials.
 - Never embed Resend, Cloudflare, Neon, Better Auth server secrets, or database credentials in the APK.
 - Use the shared Better Auth account system.
-- Use the documented bearer-session flow only after it is implemented and verified.
+- The Better Auth Bearer plugin is configured. Use the bearer-session flow only after database migration, operator bootstrap, and end-to-end auth tests pass.
 - Store credentials using Android Keystore-backed secure storage. Do not use plain SharedPreferences for bearer tokens.
 - Do not assume planned endpoints exist.
 - Do not invent paths, payloads, enums, or response fields.
@@ -28,7 +28,7 @@ description: Integrate or maintain the Workds Android client against workds-api.
 
 - Keep the API base URL in build-variant configuration.
 - Use HTTPS outside local development.
-- Send `Authorization: Bearer <token>` only when the backend bearer integration is implemented.
+- Send `Authorization: Bearer <token>` only after the environment's bearer login smoke test passes.
 - Send `Accept: application/json`.
 - Send `Content-Type: application/json` for JSON bodies only.
 - Use connection and request timeouts.
