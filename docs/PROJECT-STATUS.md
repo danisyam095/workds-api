@@ -30,6 +30,14 @@ The API is designed for Web, Android, and Desktop with one shared account system
 | GET | /health/ready | Neon database readiness probe |
 | GET, POST | /api/auth/* | Better Auth handler (requires configured database and secrets) |
 | GET | /api/v1/me | Current authenticated operator and session (requires valid session) |
+| GET, POST | /api/v1/members | List and create members |
+| GET, PATCH | /api/v1/members/:id | Read and update member |
+| GET, POST | /api/v1/guarantors | List and create guarantors |
+| GET, PATCH | /api/v1/guarantors/:id | Read and update guarantor |
+| GET, POST | /api/v1/partners | List and create partners |
+| GET, PATCH | /api/v1/partners/:id | Read and update partner |
+| GET, POST | /api/v1/vehicles | List and create vehicles |
+| GET, PATCH | /api/v1/vehicles/:id | Read and update vehicle |
 | GET | /api/v1/prospects | List prospects (requires valid session) |
 | POST | /api/v1/prospects | Create prospect (requires valid session) |
 | GET | /api/v1/prospects/:id | Prospect detail and follow-up timeline |
@@ -56,7 +64,7 @@ Better Auth is configured for email/password sign-in with public signup disabled
 - Document management.
 - Targets, calendar, and reporting.
 
-These business routes are planned, not implemented.
+The following master-data routes are implemented: members, guarantors, partners, and vehicles (list/create/detail/update). Application submission, decisions, contracts, payments, document management, targets, calendar, and reporting remain planned.
 
 ## Business constraints
 
