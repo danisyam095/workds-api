@@ -31,6 +31,9 @@ The local development server is configured for the development environment. Chec
 | `npm run deploy:dev` | Deploy development Worker |
 | `npm run deploy:staging` | Deploy staging Worker |
 | `npm run deploy:production` | Deploy production Worker |
+| `npm run db:generate` | Generate Drizzle SQL migrations from schema |
+| `npm run db:migrate` | Apply generated migrations using Drizzle Kit |
+| `npm run db:studio` | Open Drizzle Studio |
 
 ## Cloudflare environments
 
@@ -42,9 +45,29 @@ The local development server is configured for the development environment. Chec
 
 Each environment must have isolated database credentials and server secrets. Never point staging or production at the development database.
 
+## Database setup
+
+The Worker uses the Neon serverless driver over WebSockets with Drizzle ORM. The connection pool is created and closed within each request; do not move a WebSocket pool to module scope or reuse it between requests in the Workers runtime.
+
+For local Worker requests, set `DATABASE_URL` in the untracked `.dev.vars` file. For Drizzle Kit commands, put the migration connection string in a local `.env` file (Drizzle Kit loads it through dotenv). Prefer a Neon direct connection string for schema migrations; use an appropriately pooled runtime connection string for the Worker.
+
+Example local files (replace placeholders locally; never commit real credentials):
+
+```dotenv
+# .dev.vars
+DATABASE_URL=postgresql://USER:PASSWORD@HOST/DB?sslmode=require
+```
+
+```dotenv
+# .env
+DATABASE_URL=postgresql://USER:PASSWORD@HOST/DB?sslmode=require
+```
+
+Run migrations only against the intended database branch. Confirm the database and branch in the Neon Console before running `npm run db:migrate`.
+
 ## Secrets
 
-Use local `.dev.vars` for local secrets and Wrangler secrets for deployed Workers. Never commit actual values.
+Use local `.dev.vars` for local Worker secrets and Wrangler secrets for deployed Workers. Never commit actual values.
 
 Planned secret names (only add when their integrations are implemented):
 - `DATABASE_URL`
