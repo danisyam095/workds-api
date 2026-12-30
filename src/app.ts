@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { sql } from "drizzle-orm";
 import { createDb } from "./db";
 import { createAuth } from "./auth";
+import prospectsRoutes from "./routes/prospects";
 import { cors } from "hono/cors";
 import type { Bindings } from "./env";
 
@@ -126,6 +127,8 @@ app.get("/health", (context) =>
     },
   }),
 );
+
+app.route("/api/v1/prospects", prospectsRoutes);
 
 app.notFound((context) =>
   context.json(
