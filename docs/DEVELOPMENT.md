@@ -118,6 +118,6 @@ The current Workers.dev URLs are:
 - Staging: https://workds-api-staging.workds00.workers.dev
 - Production: https://workds-api.workds00.workers.dev
 
-R2 buckets `workds-api-files-dev`, `workds-api-files-staging`, and `workds-api-files-production` have been created in the Cloudflare account and their CORS allowlists are configured for the current Worker origins (Development also allows `http://localhost:5173`). Wrangler config binds the corresponding bucket per environment. No R2 access keys are stored in the repository. The requirement seed must be run separately against each database after migration.
+R2 buckets `workds-api-files-dev`, `workds-api-files-staging`, and `workds-api-files-production` have been created in the Cloudflare account. Wrangler config binds the corresponding bucket per environment. Development R2 CORS allows `http://localhost:5173`; Staging and Production CORS are intentionally unset until the actual client origins are known. No R2 access keys are stored in the repository. The requirement seed must be run separately against each database after migration.
 
 The deploy workflow does not create the initial operator account. After Development is deployed, run the one-time bootstrap locally using the Neon direct connection string and the `ADMIN_USER_EMAIL`, `ADMIN_USER_NAME`, and `ADMIN_USER_PASSWORD` values described above. Do not put the direct connection string in the Worker runtime secret.
