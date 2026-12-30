@@ -18,7 +18,7 @@ description: Integrate or maintain the Workds Desktop client against workds-api.
 - Never connect the Desktop client directly to Neon or R2 using server credentials.
 - Never bundle Resend, Cloudflare, Neon, Better Auth server secrets, or database credentials in the desktop package.
 - Use the shared Better Auth account system.
-- Use the documented bearer-session flow only after it is implemented and verified.
+- The Better Auth Bearer plugin is configured. Use the bearer-session flow only after database migration, operator bootstrap, and end-to-end auth tests pass.
 - Store credentials in the operating system credential vault through a maintained secure-storage library.
 - Never store bearer tokens in plaintext configuration files, renderer localStorage, logs, or crash reports.
 - Do not assume planned endpoints exist.
@@ -29,7 +29,7 @@ description: Integrate or maintain the Workds Desktop client against workds-api.
 - Keep privileged API calls in the trusted main/native process, not an untrusted renderer.
 - Keep the API base URL in environment/build configuration.
 - Use HTTPS outside local development.
-- Send `Authorization: Bearer <token>` only after backend bearer authentication is implemented.
+- Send `Authorization: Bearer <token>` only after the environment's bearer login smoke test passes.
 - Send `Accept: application/json` and the appropriate content type.
 - Apply request timeouts and cancellation.
 - Retry only safe or explicitly idempotent operations.
