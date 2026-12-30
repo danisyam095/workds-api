@@ -1,4 +1,6 @@
 import { Hono } from "hono";
+import { sql } from "drizzle-orm";
+import { createDb } from "./db";
 import { cors } from "hono/cors";
 import type { Bindings } from "./env";
 
@@ -30,6 +32,39 @@ app.get("/", (context) =>
     status: "running",
   }),
 );
+
+app.get("/health/ready", async (context) => {
+  let pool: ReturnType<typeof createDb>["pool"] | undefined;
+
+  try {
+    const connection = createDb(context.env);
+    pool = connection.pool;
+    await connection.db.execute(sql`select 1`);
+
+    return context.json({
+      success: true,
+      data: {
+        status: "ready",
+        database: "connected",
+      },
+    });
+  } catch {
+    return context.json(
+      {
+        success: false,
+        error: {
+          code: "SERVICE_UNAVAILABLE",
+          message: "Database belum tersedia atau belum dikonfigurasi.",
+        },
+      },
+      503,
+    );
+  } finally {
+    if (pool) {
+      await pool.end();
+    }
+  }
+});
 
 app.get("/health", (context) =>
   context.json({
