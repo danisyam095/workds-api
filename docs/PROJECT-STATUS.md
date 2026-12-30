@@ -40,6 +40,7 @@ The API is designed for Web, Android, and Desktop with one shared account system
 | POST | /api/v1/applications | Submit an application atomically from a ready prospect |
 | GET | /api/v1/applications/:id/decision | Read an application decision |
 | PUT | /api/v1/applications/:id/decision | Create or update an application decision before contract lock |
+| POST | /api/v1/applications/:id/contract | Record a manually confirmed contract and create its installment schedules atomically |
 | GET, PATCH | /api/v1/vehicles/:id | Read and update vehicle |
 | GET | /api/v1/prospects | List prospects (requires valid session) |
 | POST | /api/v1/prospects | Create prospect (requires valid session) |
@@ -67,7 +68,7 @@ Better Auth is configured for email/password sign-in with public signup disabled
 - Document management.
 - Targets, calendar, and reporting.
 
-The following master-data routes are implemented: members, guarantors, partners, and vehicles (list/create/detail/update). Application submission and decision read/write endpoints are implemented. Submission upserts member, guarantor, and vehicle masters, creates immutable typed snapshots, calculates HAP, checks vehicle contract history, and transitions the prospect atomically. Decision writes enforce required application document slots and final/contract locking. Contracts, payments, document management, targets, calendar, and reporting remain planned.
+The following master-data routes are implemented: members, guarantors, partners, and vehicles (list/create/detail/update). Application submission, decision read/write, and manual contract recording endpoints are implemented. Contract recording creates all installment schedules atomically and enforces the active-contract/top-up rule. Submission upserts member, guarantor, and vehicle masters, creates immutable typed snapshots, calculates HAP, checks vehicle contract history, and transitions the prospect atomically. Decision writes enforce required application document slots and final/contract locking. Payments, document management, targets, calendar, and reporting remain planned.
 
 ## Business constraints
 
