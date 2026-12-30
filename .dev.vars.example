@@ -1,0 +1,4 @@
+# Copy to .dev.vars and fill only when the related integration is implemented.
+# Do not commit .dev.vars or real credentials.
+
+CORS_ORIGINS=http://localhost:5173
