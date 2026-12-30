@@ -6,7 +6,7 @@
 - npm.
 - Git.
 - Cloudflare account for deployment.
-- Neon account when database work begins.
+- Neon account for database setup.
 
 ## Local setup
 
@@ -15,80 +15,78 @@ git clone https://github.com/danisyam095/workds-api.git
 cd workds-api
 npm install
 cp .dev.vars.example .dev.vars
+cp .env.example .env
 npm run typecheck
 npm run dev
 ```
 
-The local development server is configured for the development environment. Check `GET http://localhost:8787/health`.
+The local Worker is available at http://localhost:8787. Check GET /health and GET /health/ready.
 
 ## Scripts
 
 | Command | Purpose |
 |---|---|
-| `npm run dev` | Run local Worker in development environment |
-| `npm run typecheck` | Run TypeScript checks |
-| `npm run build` | Cloudflare Worker dry-run build |
-| `npm run deploy:dev` | Deploy development Worker |
-| `npm run deploy:staging` | Deploy staging Worker |
-| `npm run deploy:production` | Deploy production Worker |
-| `npm run db:generate` | Generate Drizzle SQL migrations from schema |
-| `npm run db:migrate` | Apply generated migrations using Drizzle Kit |
-| `npm run db:studio` | Open Drizzle Studio |
+| npm run dev | Run local Worker |
+| npm run typecheck | Run TypeScript checks |
+| npm run build | Cloudflare Worker dry-run build |
+| npm run db:check | Validate Drizzle migration chain |
+| npm run db:generate | Generate schema migration |
+| npm run db:migrate | Apply migrations (direct DATABASE_URL required) |
+| npm run db:studio | Open Drizzle Studio |
+| npm run deploy:dev | Deploy development Worker |
+| npm run deploy:staging | Deploy staging Worker |
+| npm run deploy:production | Deploy production Worker |
+
+## Neon database
+
+The Worker uses the Neon serverless driver over WebSockets with Drizzle ORM. The connection pool is created and closed within each request; do not move a WebSocket pool to module scope or reuse it between requests in Cloudflare Workers.
+
+Use two local environment files:
+- .dev.vars: runtime connection string for Wrangler, preferably the Neon pooled endpoint.
+- .env: migration CLI connection string, use the Neon direct endpoint.
+
+Both use the same variable name DATABASE_URL, but the values may differ by task. Never commit either file.
+
+Before migration, verify the Neon project and branch in the Console. The db:migrate script rejects Neon pooled hostnames. Run migrations only against the intended development branch first. The checked-in baseline migration includes schema DDL, business triggers/functions, and the static document requirement configuration; it does not import operational rows.
+
+## Better Auth
+
+Local runtime values in .dev.vars:
+- BETTER_AUTH_URL
+- BETTER_AUTH_SECRET (minimum 32 characters)
+- AUTH_TRUSTED_ORIGINS (comma-separated exact origins)
+
+The auth route is mounted at /api/auth/*. Public sign-up is disabled. A controlled initial operator bootstrap is required after the database migration; do not enable public registration as a workaround.
 
 ## Cloudflare environments
 
 | Environment | Worker name |
 |---|---|
-| Development | `workds-api-dev` |
-| Staging | `workds-api-staging` |
-| Production | `workds-api` |
+| Development | workds-api-dev |
+| Staging | workds-api-staging |
+| Production | workds-api |
 
 Each environment must have isolated database credentials and server secrets. Never point staging or production at the development database.
 
-## Database setup
-
-The Worker uses the Neon serverless driver over WebSockets with Drizzle ORM. The connection pool is created and closed within each request; do not move a WebSocket pool to module scope or reuse it between requests in the Workers runtime.
-
-For local Worker requests, set `DATABASE_URL` in the untracked `.dev.vars` file. For Drizzle Kit commands, put the migration connection string in a local `.env` file (Drizzle Kit loads it through dotenv). Prefer a Neon direct connection string for schema migrations; use an appropriately pooled runtime connection string for the Worker.
-
-Example local files (replace placeholders locally; never commit real credentials):
-
-```dotenv
-# .dev.vars
-DATABASE_URL=postgresql://USER:PASSWORD@HOST/DB?sslmode=require
-```
-
-```dotenv
-# .env
-DATABASE_URL=postgresql://USER:PASSWORD@HOST/DB?sslmode=require
-```
-
-Run migrations only against the intended database branch. Confirm the database and branch in the Neon Console before running `npm run db:migrate`.
-
 ## Secrets
 
-Use local `.dev.vars` for local Worker secrets and Wrangler secrets for deployed Workers. Never commit actual values.
+Use local .dev.vars for local secrets and Wrangler secrets for deployed Workers. Never commit actual values.
 
-Planned secret names (only add when their integrations are implemented):
-- `DATABASE_URL`
-- `BETTER_AUTH_SECRET`
-- `RESEND_API_KEY`
+Secret names:
+- DATABASE_URL
+- BETTER_AUTH_SECRET
 
-Planned non-secret variables:
-- `CORS_ORIGINS`
-- `APP_BASE_URL`
-- `EMAIL_FROM`
-- `EMAIL_REPLY_TO`
+Non-secret variables:
+- CORS_ORIGINS
+- AUTH_TRUSTED_ORIGINS
+- BETTER_AUTH_URL
+- APP_BASE_URL
 
 ## Deployment safety
 
-- Run typecheck and build before deployment.
+- Run typecheck, migration checks, and build before deployment.
 - Deploy development first.
-- Verify health and relevant smoke tests.
+- Verify health, readiness, authentication, and relevant smoke tests.
 - Promote to staging only after development validation.
-- Production deployment requires an explicit release decision and verified environment secrets.
-- Do not claim a Worker is deployed until the deployment command succeeds and its URL is tested.
-
-## Free-tier policy
-
-Prefer free tiers during development, but verify current provider limits and account eligibility before relying on them. Do not weaken privacy, authentication, backups, or document access controls to remain within a free quota. Production use must be evaluated separately from a development prototype.
+- Production deployment requires explicit release approval and verified environment secrets.
+- Do not claim a Worker is deployed until deployment succeeds and its URL is tested.
