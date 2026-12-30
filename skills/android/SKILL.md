@@ -9,6 +9,8 @@ description: Integrate or maintain the Workds Android client against workds-api.
 
 1. `docs/PROJECT-STATUS.md`
 2. `docs/API-PROSPECTS.md` (when working on prospect/follow-up flows)
+3. `docs/API-MASTER-DATA.md` (when working on master data)
+4.
 3. `docs/API-CONVENTIONS.md`
 4. `docs/AUTHENTICATION.md`
 4. `docs/CLIENT-INTEGRATION.md)
