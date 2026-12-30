@@ -1,9 +1,10 @@
+import { createUuidV7 } from "../id";
 import { sql } from 'drizzle-orm';
 import { boolean, check, integer, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { DocumentOwnerTypeEnum } from './enums';
 
 export const documentRequirements = pgTable('document_requirements', {
-	id: uuid('id').notNull().primaryKey(),
+	id: uuid('id').notNull().primaryKey().$defaultFn(createUuidV7),
 	ownerType: DocumentOwnerTypeEnum('owner_type').notNull(),
 	category: text('category').notNull(),
 	slotCode: text('slot_code').notNull(),
