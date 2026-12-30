@@ -37,6 +37,7 @@ The API is designed for Web, Android, and Desktop with one shared account system
 | GET, POST | /api/v1/partners | List and create partners |
 | GET, PATCH | /api/v1/partners/:id | Read and update partner |
 | GET, POST | /api/v1/vehicles | List and create vehicles |
+| POST | /api/v1/applications | Submit an application atomically from a ready prospect |
 | GET | /api/v1/applications/:id/decision | Read an application decision |
 | PUT | /api/v1/applications/:id/decision | Create or update an application decision before contract lock |
 | GET, PATCH | /api/v1/vehicles/:id | Read and update vehicle |
@@ -61,12 +62,12 @@ Better Auth is configured for email/password sign-in with public signup disabled
 - Current account and session management.
 - Prospect and follow-up management.
 - Member, guarantor, partner, and vehicle master data.
-- Applications and decisions.
+- Application submission and decisions.
 - Contracts, installment schedules, and payment references.
 - Document management.
 - Targets, calendar, and reporting.
 
-The following master-data routes are implemented: members, guarantors, partners, and vehicles (list/create/detail/update). Application submission, contracts, payments, document management, targets, calendar, and reporting remain planned. Application decision read/write endpoints are implemented; decision writes enforce required application document slots and final/contract locking.
+The following master-data routes are implemented: members, guarantors, partners, and vehicles (list/create/detail/update). Application submission and decision read/write endpoints are implemented. Submission upserts member, guarantor, and vehicle masters, creates immutable typed snapshots, calculates HAP, checks vehicle contract history, and transitions the prospect atomically. Decision writes enforce required application document slots and final/contract locking. Contracts, payments, document management, targets, calendar, and reporting remain planned.
 
 ## Business constraints
 
