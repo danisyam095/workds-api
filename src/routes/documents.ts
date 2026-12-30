@@ -95,6 +95,11 @@ router.post("/documents/uploads", (c) => withOperator(c, async (db, session) => 
   }
   const [requirement] = await db.select().from(documentRequirements).where(and(eq(documentRequirements.ownerType, ownerType), eq(documentRequirements.slotCode, slotCode))).limit(1);
   if (!requirement) return fail(c, 422, "DOCUMENT_SLOT_NOT_FOUND", "Slot dokumen tidak tersedia.");
+  const [pending] = await db.select({ id: documents.id }).from(documents)
+    .innerJoin(documentAttachments, eq(documentAttachments.documentId, documents.id))
+    .where(and(ownerFilter(ownerType, ownerId), eq(documentAttachments.requirementId, requirement.id), eq(documents.status, "PENDING_UPLOAD")))
+    .limit(1);
+  if (pending) return fail(c, 409, "UPLOAD_ALREADY_PENDING", "Masih ada unggahan yang menunggu verifikasi pada slot ini.");
   const id = createUuidV7(); const key = keyFor(id);
   await db.transaction(async (tx) => {
     await tx.insert(documents).values({ id, objectKey: key, status: "PENDING_UPLOAD" });
