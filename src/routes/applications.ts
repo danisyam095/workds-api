@@ -445,7 +445,7 @@ router.post("/applications", async (context) =>
 );
 
 
-function serializeRow(row: Record<string, unknown>) {
+function serializeRow<T extends object>(row: T) {
   return Object.fromEntries(Object.entries(row).map(([key, value]) => [
     key,
     typeof value === "bigint" ? value.toString() : value,
@@ -455,7 +455,6 @@ function serializeRow(row: Record<string, unknown>) {
 router.get("/applications", async (context) =>
   withOperator(context, async (database) => {
     const parsed = z.object({
-      q: z.string().trim().max(100).optional(),
       page: z.coerce.number().int().min(1).default(1),
       pageSize: z.coerce.number().int().refine((value) => [20, 50, 100].includes(value)).default(20),
     }).safeParse(context.req.query());
