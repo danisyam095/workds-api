@@ -4,11 +4,10 @@ on:
   workflow_dispatch:
     inputs:
       environment:
-        description: Environment to deploy
+        description: Cloudflare account environment to deploy
         required: true
         type: choice
         options:
-          - development
           - staging
           - production
 
@@ -29,24 +28,42 @@ jobs:
           node-version: 22
 
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Validate project
         run: |
           npm run typecheck
+          npm test
           npm run db:check
           npm run build
+
+      - name: Validate deployment configuration
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+          R2_ACCOUNT_ID: ${{ vars.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          DOCUMENT_CLEANUP_SECRET: ${{ secrets.DOCUMENT_CLEANUP_SECRET }}
+          WORKER_BASE_URL: ${{ vars.WORKER_BASE_URL }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          test -n "$DATABASE_URL"
+          test -n "$BETTER_AUTH_SECRET"
+          test -n "$R2_ACCOUNT_ID"
+          test -n "$R2_ACCESS_KEY_ID"
+          test -n "$R2_SECRET_ACCESS_KEY"
+          test -n "$DOCUMENT_CLEANUP_SECRET"
+          test -n "$WORKER_BASE_URL"
 
       - name: Deploy Worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          if [ "${{ inputs.environment }}" = "production" ]; then
-            npx wrangler deploy
-          else
-            npx wrangler deploy --env "${{ inputs.environment }}"
-          fi
+        run: npx wrangler deploy --env "${{ inputs.environment }}"
 
       - name: Configure runtime secrets
         env:
@@ -54,37 +71,21 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+          R2_ACCOUNT_ID: ${{ vars.R2_ACCOUNT_ID }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           DOCUMENT_CLEANUP_SECRET: ${{ secrets.DOCUMENT_CLEANUP_SECRET }}
         run: |
-          test -n "$DATABASE_URL"
-          test -n "$BETTER_AUTH_SECRET"
-          test -n "$R2_ACCESS_KEY_ID"
-          test -n "$R2_SECRET_ACCESS_KEY"
-          test -n "$DOCUMENT_CLEANUP_SECRET"
-          if [ "${{ inputs.environment }}" = "production" ]; then
-            printf '%s' "$DATABASE_URL" | npx wrangler secret put DATABASE_URL
-            printf '%s' "$BETTER_AUTH_SECRET" | npx wrangler secret put BETTER_AUTH_SECRET
-            printf '%s' "$R2_ACCESS_KEY_ID" | npx wrangler secret put R2_ACCESS_KEY_ID
-            printf '%s' "$R2_SECRET_ACCESS_KEY" | npx wrangler secret put R2_SECRET_ACCESS_KEY
-            printf '%s' "$DOCUMENT_CLEANUP_SECRET" | npx wrangler secret put DOCUMENT_CLEANUP_SECRET
-          else
-            printf '%s' "$DATABASE_URL" | npx wrangler secret put DATABASE_URL --env "${{ inputs.environment }}"
-            printf '%s' "$BETTER_AUTH_SECRET" | npx wrangler secret put BETTER_AUTH_SECRET --env "${{ inputs.environment }}"
-            printf '%s' "$R2_ACCESS_KEY_ID" | npx wrangler secret put R2_ACCESS_KEY_ID --env "${{ inputs.environment }}"
-            printf '%s' "$R2_SECRET_ACCESS_KEY" | npx wrangler secret put R2_SECRET_ACCESS_KEY --env "${{ inputs.environment }}"
-            printf '%s' "$DOCUMENT_CLEANUP_SECRET" | npx wrangler secret put DOCUMENT_CLEANUP_SECRET --env "${{ inputs.environment }}"
-          fi
+          printf '%s' "$DATABASE_URL" | npx wrangler secret put DATABASE_URL --env "${{ inputs.environment }}"
+          printf '%s' "$BETTER_AUTH_SECRET" | npx wrangler secret put BETTER_AUTH_SECRET --env "${{ inputs.environment }}"
+          printf '%s' "$R2_ACCOUNT_ID" | npx wrangler secret put R2_ACCOUNT_ID --env "${{ inputs.environment }}"
+          printf '%s' "$R2_ACCESS_KEY_ID" | npx wrangler secret put R2_ACCESS_KEY_ID --env "${{ inputs.environment }}"
+          printf '%s' "$R2_SECRET_ACCESS_KEY" | npx wrangler secret put R2_SECRET_ACCESS_KEY --env "${{ inputs.environment }}"
+          printf '%s' "$DOCUMENT_CLEANUP_SECRET" | npx wrangler secret put DOCUMENT_CLEANUP_SECRET --env "${{ inputs.environment }}"
 
       - name: Smoke test
         env:
-          DEPLOY_ENV: ${{ inputs.environment }}
+          WORKER_BASE_URL: ${{ vars.WORKER_BASE_URL }}
         run: |
-          case "$DEPLOY_ENV" in
-            development) BASE_URL="https://workds-api-dev.workds00.workers.dev" ;;
-            staging) BASE_URL="https://workds-api-staging.workds00.workers.dev" ;;
-            production) BASE_URL="https://workds-api.workds00.workers.dev" ;;
-          esac
-          curl --fail --silent --show-error "$BASE_URL/health"
-          curl --fail --silent --show-error "$BASE_URL/health/ready"
+          curl --fail --silent --show-error "$WORKER_BASE_URL/health"
+          curl --fail --silent --show-error "$WORKER_BASE_URL/health/ready"
