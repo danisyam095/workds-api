@@ -6,7 +6,7 @@ import type { Bindings } from "../env";
 import { withOperator } from "../http/with-operator";
 
 const router=new Hono<{Bindings:Bindings}>();
-const dateOnly=z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(v=>{const d=new Date(v+"T00:00:00Z");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===v&&!v.endsWith("-02-29")});
+const dateOnly=z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(v=>{const d=new Date(v+"T00:00:00Z");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===v&&!v.endsWith("-02-29")}).transform(v=>new Date(v+"T00:00:00Z"));
 const plate=z.string().trim().min(1).transform(v=>v.toUpperCase().replace(/\s+/g,""));
 const schema=z.object({
  make:z.string().trim().min(1),model:z.string().trim().min(1),year:z.number().int().min(1000).max(9999),taxDueDate:dateOnly,
@@ -29,7 +29,7 @@ router.get("/vehicles",c=>withOperator(c,async db=>{
 router.post("/vehicles",c=>withOperator(c,async db=>{
  let body:unknown;try{body=await c.req.json()}catch{return invalid(c,[{message:"Body harus JSON valid."}])}
  const p=schema.safeParse(body);if(!p.success)return invalid(c,p.error.issues);
- try{const [row]=await db.insert(vehicles).values({...p.data,taxDueDate:new Date(p.data.taxDueDate+"T00:00:00Z")}).returning();return c.json({success:true,data:serialize(row)},201)}catch(e){if(unique(e))return conflict(c);throw e}
+ try{const [row]=await db.insert(vehicles).values({...p.data,taxDueDate:p.data.taxDueDate}).returning();return c.json({success:true,data:serialize(row)},201)}catch(e){if(unique(e))return conflict(c);throw e}
 }));
 router.get("/vehicles/:id",c=>withOperator(c,async db=>{
  const id=z.string().uuid().safeParse(c.req.param("id"));if(!id.success)return invalid(c,id.error.issues);
@@ -40,7 +40,7 @@ router.patch("/vehicles/:id",c=>withOperator(c,async db=>{
  const id=z.string().uuid().safeParse(c.req.param("id"));if(!id.success)return invalid(c,id.error.issues);
  let body:unknown;try{body=await c.req.json()}catch{return invalid(c,[{message:"Body harus JSON valid."}])}
  const p=patch.safeParse(body);if(!p.success)return invalid(c,p.error.issues);
- const d=p.data;const values={...d,...(d.taxDueDate?{taxDueDate:new Date(d.taxDueDate+"T00:00:00Z")}:{ }),updatedAt:new Date()};
+ const d=p.data;const values={...d,...(d.taxDueDate?{taxDueDate:d.taxDueDate}:{ }),updatedAt:new Date()};
  try{const [row]=await db.update(vehicles).set(values).where(eq(vehicles.id,id.data)).returning();if(!row)return c.json({success:false,error:{code:"NOT_FOUND",message:"Kendaraan tidak ditemukan."}},404);return c.json({success:true,data:serialize(row)})}catch(e){if(unique(e))return conflict(c);throw e}
 }));
 export default router;
