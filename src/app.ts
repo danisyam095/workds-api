@@ -27,6 +27,45 @@ app.use(
   }),
 );
 
+app.get("/api/v1/me", async (context) => {
+  const { auth, pool } = createAuth(context.env);
+  try {
+    const current = await auth.api.getSession({
+      headers: context.req.raw.headers,
+    });
+
+    if (!current) {
+      return context.json(
+        {
+          success: false,
+          error: {
+            code: "UNAUTHENTICATED",
+            message: "Sesi tidak valid atau sudah berakhir.",
+          },
+        },
+        401,
+      );
+    }
+
+    return context.json({
+      success: true,
+      data: {
+        user: {
+          id: current.user.id,
+          name: current.user.name,
+          email: current.user.email,
+          emailVerified: current.user.emailVerified,
+        },
+        session: {
+          expiresAt: current.session.expiresAt,
+        },
+      },
+    });
+  } finally {
+    await pool.end();
+  }
+});
+
 app.on(["GET", "POST"], "/api/auth/*", async (context) => {
   const { auth, pool } = createAuth(context.env);
   try {
