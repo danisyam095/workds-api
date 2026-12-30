@@ -15,9 +15,22 @@ const slots: Array<{ ownerType: "PROJECTION" | "FOLLOW_UP" | "APPLICATION" | "DE
     ["RECEIVABLE_CARD_PHOTO",0],["COLLATERAL_PHOTO",0],
   ].map(([slot, required]) => ({
     ownerType: "APPLICATION" as const,
-    category: (String(slot).startsWith("MOTOR_") ? "VEHICLE_PHOTO" :
-      String(slot).includes("VEHICLE_") ? "VEHICLE_DOCUMENT" :
-      String(slot).includes("PHOTO") ? "APPLICATION_PHOTO" : "IDENTITY_DOCUMENT"),
+    category: (() => {
+      const code = String(slot);
+      if (code === "APPLICANT_KTP") return "APPLICANT_KTP";
+      if (code === "GUARANTOR_KTP") return "GUARANTOR_KTP";
+      if (code === "FAMILY_CARD") return "FAMILY_CARD";
+      if (code.startsWith("VEHICLE_REGISTRATION_")) return "STNK";
+      if (code.startsWith("VEHICLE_OWNERSHIP_")) return "BPKB";
+      if (code === "HOUSE_PHOTO") return "HOUSE_PHOTO";
+      if (code === "SURVEY_PHOTO") return "SURVEY_PHOTO";
+      if (code.startsWith("MOTOR_")) return "VEHICLE_PHOTO";
+      if (code === "DOMICILE_LETTER") return "DOMICILE_LETTER";
+      if (code === "MARRIAGE_CERTIFICATE") return "MARRIAGE_CERTIFICATE";
+      if (code === "DIVORCE_CERTIFICATE") return "DIVORCE_CERTIFICATE";
+      if (code.startsWith("SUPPORTING_PHOTO_")) return "SUPPORTING_PHOTO";
+      return code;
+    })(),
     slotCode: String(slot), minFiles: Number(required), maxFiles: 1,
   })),
   ...[1,2].map((n) => ({ ownerType: "DECISION" as const, category: "APPLICATION_DECISION_PHOTO", slotCode: "DECISION_DOCUMENT_"+n, minFiles: 0, maxFiles: 1 })),
