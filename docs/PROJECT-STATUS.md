@@ -11,8 +11,8 @@
 | Runtime | Cloudflare Workers | Scaffold configured; deployment not verified |
 | HTTP framework | Hono | Implemented in the initial scaffold |
 | Language | TypeScript | Configured |
-| Database | Neon PostgreSQL | Planned; no connection configured |
-| ORM and migrations | Drizzle ORM | Planned; not installed |
+| Database | Neon PostgreSQL | Driver scaffolded; no connection configured |
+| ORM and migrations | Drizzle ORM | Runtime and migration tooling scaffolded; business schema not yet added |
 | Authentication | Better Auth | Planned; not installed |
 | Transactional email | Resend | Selected; not integrated |
 | Object storage | Cloudflare R2 | Planned; not configured |
@@ -32,9 +32,10 @@ The clients must use the same server-side identity and business rules. They must
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/` | Basic service status |
-| GET | `/health` | Health response |
+| GET | `/health` | Liveness response (does not check dependencies) |
+| GET | `/health/ready` | Database readiness probe (requires `DATABASE_URL`) |
 
-The current health endpoint does not check database, email, or object storage because those services are not connected.
+`/health` is a liveness check. `/health/ready` checks the Neon connection and returns HTTP 503 when the database is unavailable or not configured. Email and object storage are not connected.
 
 ## Planned API areas
 
@@ -48,7 +49,7 @@ The current health endpoint does not check database, email, or object storage be
 - Document management.
 - Targets, calendar, and reporting.
 
-These are planned areas, not implemented routes.
+These are planned areas, not implemented routes. Business table definitions and migrations are intentionally deferred until repository visibility is private.
 
 ## Business constraints inherited from the source specification
 
