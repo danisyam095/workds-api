@@ -8,6 +8,7 @@ import guarantorsRoutes from "./routes/guarantors";
 import partnersRoutes from "./routes/partners";
 import vehiclesRoutes from "./routes/vehicles";
 import applicationDecisionsRoutes from "./routes/application-decisions";
+import applicationsRoutes from "./routes/applications";
 import { cors } from "hono/cors";
 import type { Bindings } from "./env";
 
@@ -25,7 +26,7 @@ app.use(
 
       return allowedOrigins.includes(origin) ? origin : undefined;
     },
-    allowMethods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowHeaders: ["Content-Type", "Authorization"],
     credentials: true,
     exposeHeaders: ["set-auth-token"],
@@ -138,6 +139,7 @@ app.route("/api/v1", membersRoutes);
 app.route("/api/v1", guarantorsRoutes);
 app.route("/api/v1", partnersRoutes);
 app.route("/api/v1", vehiclesRoutes);
+app.route("/api/v1", applicationsRoutes);
 app.route("/api/v1", applicationDecisionsRoutes);
 
 app.notFound((context) =>
