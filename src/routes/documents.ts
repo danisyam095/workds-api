@@ -87,6 +87,12 @@ router.post("/documents/uploads", (c) => withOperator(c, async (db, session) => 
   if (!parsed.success) return fail(c, 422, "VALIDATION_ERROR", "Data upload tidak valid.", parsed.error.issues);
   const { ownerType, ownerId, slotCode } = parsed.data;
   if (!(await ownerExists(db, ownerType, ownerId))) return fail(c, 404, "OWNER_NOT_FOUND", "Pemilik dokumen tidak ditemukan.");
+  if (ownerType === "PROJECTION") {
+    const [projection] = await db.select({ status: prospects.status }).from(prospects).where(eq(prospects.id, ownerId)).limit(1);
+    if (!projection || !["ACTIVE", "READY_FOR_APPLICATION"].includes(projection.status)) {
+      return fail(c, 409, "PROJECTION_NOT_EDITABLE", "Dokumen Proyeksi hanya dapat diubah saat Proyeksi aktif atau siap diajukan.");
+    }
+  }
   const [requirement] = await db.select().from(documentRequirements).where(and(eq(documentRequirements.ownerType, ownerType), eq(documentRequirements.slotCode, slotCode))).limit(1);
   if (!requirement) return fail(c, 422, "DOCUMENT_SLOT_NOT_FOUND", "Slot dokumen tidak tersedia.");
   const id = createUuidV7(); const key = keyFor(id);
