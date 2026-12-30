@@ -11,11 +11,11 @@ workds-api is a new REST API backend for Workds, separate from the existing mark
 | Runtime | Cloudflare Workers | Scaffold and deployment workflow configured; no Worker deployed |
 | HTTP framework | Hono | Implemented |
 | Language | TypeScript | Configured |
-| Database | Neon PostgreSQL | Three environment projects created; Development schema migrated |
+| Database | Neon PostgreSQL | Three environment projects created; all three schema baselines migrated |
 | ORM and migrations | Drizzle ORM | 22-table schema and three migrations applied to Development |
 | Authentication | Better Auth | Handler and single-operator configuration implemented; bootstrap and end-to-end verification pending |
 | Transactional email | Resend | Selected; not integrated |
-| Object storage | Cloudflare R2 | Three private environment buckets created; Worker bindings and CORS configured; access-key secrets and end-to-end verification pending |
+| Object storage | Cloudflare R2 | Three private environment buckets created and Worker bindings configured; Development CORS set; Staging/Production client origins and access-key secrets pending |
 
 ## Clients
 
@@ -67,7 +67,7 @@ The API is designed for Web, Android, and Desktop with one shared account system
 
 ## Database schema and migrations
 
-Drizzle schema modules define 22 tables. All three schema-only migrations are applied to the Development Neon database. A live catalog query confirmed 22 public base tables, 17 non-internal triggers, and 3 applied migration records. No operational/customer data was imported. Staging and Production remain separate and have not been migrated.
+Drizzle schema modules define 22 tables. All three migrations are applied independently to Development, Staging, and Production Neon databases. Live catalog checks confirmed 22 public base tables, 17 non-internal triggers, 3 migration records, and 34 document requirement rows (11 required, 23 optional) in each environment. No operational/customer data was imported.
 
 ## Authentication
 
