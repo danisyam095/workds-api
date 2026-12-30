@@ -208,20 +208,36 @@ router.delete("/documents/:id", (c) => withOperator(c, async (db, session) => {
 router.post("/documents/:id/restore", (c) => withOperator(c, async (db, session) => {
   const id = z.string().uuid().safeParse(c.req.param("id"));
   if (!id.success) return fail(c, 422, "VALIDATION_ERROR", "ID Dokumen tidak valid.");
-  const [row] = await db.select({ status: documents.status, purgeAt: documents.purgeEligibleAt, reqId: documentAttachments.requirementId, slot: documentRequirements.slotCode, ownerType: documentRequirements.ownerType, ownerId: documentAttachments.prospectId, followUpId: documentAttachments.followUpId, applicationId: documentAttachments.applicationId, decisionId: documentAttachments.applicationDecisionId, paymentId: documentAttachments.paymentId, partnerId: documentAttachments.partnerId }).from(documents)
-    .innerJoin(documentAttachments, eq(documentAttachments.documentId, documents.id))
-    .innerJoin(documentRequirements, eq(documentRequirements.id, documentAttachments.requirementId))
-    .where(eq(documents.id, id.data)).limit(1);
-  if (!row) return fail(c, 404, "NOT_FOUND", "Dokumen tidak ditemukan.");
-  if (row.status !== "DELETED" || !row.purgeAt || row.purgeAt <= new Date()) return fail(c, 409, "DOCUMENT_NOT_RESTORABLE", "Dokumen melewati masa pemulihan.");
-  const type = row.ownerType as OwnerType;
-  const ownerId = row.ownerId ?? row.followUpId ?? row.applicationId ?? row.decisionId ?? row.paymentId ?? row.partnerId!;
-  const [req] = await db.select().from(documentRequirements).where(eq(documentRequirements.id, row.reqId)).limit(1);
-  const active = await db.select({ id: documentAttachments.id }).from(documentAttachments).innerJoin(documents, eq(documents.id, documentAttachments.documentId)).where(and(ownerFilter(type, ownerId), eq(documentAttachments.requirementId, row.reqId), eq(documentAttachments.isActive, true), eq(documents.status, "ACTIVE")));
-  if (!req || active.length >= req.maxFiles) return fail(c, 409, "DOCUMENT_SLOT_FULL", "Kuota slot sudah penuh.");
-  await db.update(documents).set({ status: "ACTIVE", deletedAt: null, purgeEligibleAt: null }).where(eq(documents.id, id.data));
-  await db.update(documentAttachments).set({ isActive: true }).where(eq(documentAttachments.documentId, id.data));
-  await audit(db, id.data, "RESTORED", row.slot, session.user.id);
+  const result = await db.transaction(async (tx) => {
+    const [row] = await tx.select({
+      status: documents.status, purgeAt: documents.purgeEligibleAt,
+      reqId: documentAttachments.requirementId, slot: documentRequirements.slotCode,
+      ownerType: documentRequirements.ownerType, ownerId: documentAttachments.prospectId,
+      followUpId: documentAttachments.followUpId, applicationId: documentAttachments.applicationId,
+      decisionId: documentAttachments.applicationDecisionId, paymentId: documentAttachments.paymentId,
+      partnerId: documentAttachments.partnerId,
+    }).from(documents)
+      .innerJoin(documentAttachments, eq(documentAttachments.documentId, documents.id))
+      .innerJoin(documentRequirements, eq(documentRequirements.id, documentAttachments.requirementId))
+      .where(eq(documents.id, id.data)).for("update").limit(1);
+    if (!row) return "missing" as const;
+    if (row.status !== "DELETED" || !row.purgeAt || row.purgeAt <= new Date()) return "not_restorable" as const;
+    const type = row.ownerType as OwnerType;
+    const ownerId = row.ownerId ?? row.followUpId ?? row.applicationId ?? row.decisionId ?? row.paymentId ?? row.partnerId!;
+    const [req] = await tx.select().from(documentRequirements).where(eq(documentRequirements.id, row.reqId)).limit(1);
+    const active = await tx.select({ id: documentAttachments.id }).from(documentAttachments)
+      .innerJoin(documents, eq(documents.id, documentAttachments.documentId))
+      .where(and(ownerFilter(type, ownerId), eq(documentAttachments.requirementId, row.reqId),
+        eq(documentAttachments.isActive, true), eq(documents.status, "ACTIVE")));
+    if (!req || active.length >= req.maxFiles) return "slot_full" as const;
+    await tx.update(documents).set({ status: "ACTIVE", deletedAt: null, purgeEligibleAt: null }).where(eq(documents.id, id.data));
+    await tx.update(documentAttachments).set({ isActive: true }).where(eq(documentAttachments.documentId, id.data));
+    await audit(tx as unknown as RequestDatabase, id.data, "RESTORED", row.slot, session.user.id);
+    return "restored" as const;
+  });
+  if (result === "missing") return fail(c, 404, "NOT_FOUND", "Dokumen tidak ditemukan.");
+  if (result === "not_restorable") return fail(c, 409, "DOCUMENT_NOT_RESTORABLE", "Dokumen melewati masa pemulihan.");
+  if (result === "slot_full") return fail(c, 409, "DOCUMENT_SLOT_FULL", "Kuota slot sudah penuh.");
   return c.json({ success: true, data: { id: id.data, status: "ACTIVE" } });
 }));
 
