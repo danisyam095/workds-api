@@ -13,6 +13,7 @@ import contractsRoutes from "./routes/contracts";
 import paymentsRoutes from "./routes/payments";
 import targetsCalendarRoutes from "./routes/targets-calendar";
 import reportsRoutes from "./routes/reports";
+import documentsRoutes from "./routes/documents";
 import { cors } from "hono/cors";
 import type { Bindings } from "./env";
 
@@ -149,6 +150,7 @@ app.route("/api/v1", contractsRoutes);
 app.route("/api/v1", paymentsRoutes);
 app.route("/api/v1", targetsCalendarRoutes);
 app.route("/api/v1", reportsRoutes);
+app.route("/api/v1", documentsRoutes);
 
 app.notFound((context) =>
   context.json(
