@@ -50,6 +50,8 @@ The API is designed for Web, Android, and Desktop with one shared account system
 | GET | /api/v1/reports/performance | DTD/MTD/YTD booking and HKE target report |
 | GET | /api/v1/reports/ro/:memberId | RO history facts |
 | GET | /api/v1/reports/booking-quality/:contractId | First-three-installment facts |
+| GET | /api/v1/documents/requirements | Read current document slot configuration |
+| GET | /api/v1/documents/owners/:ownerType/:ownerId | Read document inventory for an owner |
 | POST | /api/v1/documents/uploads | Create pending document and presigned R2 upload URL |
 | POST | /api/v1/documents/:id/complete | Verify uploaded object and activate attachment |
 | GET | /api/v1/documents/:id/download | Issue authorized presigned download URL |
