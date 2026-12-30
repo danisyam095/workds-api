@@ -20,6 +20,6 @@ This documentation describes the current backend foundation and the intended cli
 
 ## Contract status
 
-The repository contains the Hono Worker foundation, Neon/Drizzle runtime scaffold, Drizzle schema definitions for the 22 application tables, and health endpoints. Better Auth, business API routes, database migrations, and file upload are not yet verified as implemented. Treat design documents as contracts, not proof that a route is available.
+The repository contains the Hono Worker foundation, Neon/Drizzle runtime scaffold, schema definitions and migration files for the 22 application tables, Better Auth configuration, prospect/follow-up endpoints, and master-data endpoints for members, guarantors, partners, and vehicles. Neon migrations have not been applied to a live database; authentication and business routes require a configured database and valid operator session. Application workflows, decisions, contracts, payments, and file upload remain unimplemented. Treat design documents as contracts, not proof that a route is available.
 
 When implementation differs from this documentation, update the documentation and the relevant client skill in the same change. Do not silently invent API behavior in a client.
