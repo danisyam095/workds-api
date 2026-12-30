@@ -2,9 +2,14 @@
 
 ## Source of truth
 
-The Drizzle definitions under `src/db/schema` model the 22 application tables from the audited source specification. They describe table columns, PostgreSQL enums, ordinary foreign keys, unique constraints, and a portion of the check/index rules.
+The Drizzle definitions under src/db/schema model the 22 application tables from the audited source specification. They define table columns, PostgreSQL enums, ordinary foreign keys, unique constraints, and check/index rules.
 
-This is a fresh schema for the new Neon database. It does not copy or import operational rows from the old application.
+Three schema-only migration steps are checked into drizzle/:
+- 20261205154146_final_baseline: complete initial schema, constraints, indexes, database functions/triggers, and initial document slot configuration.
+- 20261206094333_dry_alex_power: creates the rate_limits table.
+- 20261206095032_late_hercules: finalizes rate_limits with a text ID primary key and unique key.
+
+The migration seed inserts the approved document slot configuration only. It does not import users, prospects, applications, payments, documents, or any operational/customer data from the old application.
 
 ## Table inventory
 
@@ -16,25 +21,37 @@ This is a fresh schema for the new Neon database. It does not copy or import ope
 - Targets and calendar: monthly_targets, holidays.
 - Documents: documents, document_requirements, document_attachments, document_audit_events.
 
-## Important limitations
+## Database enforcement
 
-The Drizzle table definitions are not the complete database enforcement layer yet. The source specification also requires PostgreSQL triggers and functions for append-only follow-ups, document requirement identity protection, document replacement-cycle validation, document purge timestamps, payment over-allocation prevention and contract-status recalculation, plus additional lifecycle and immutability rules.
+The migration includes PostgreSQL trigger/function enforcement for:
+- Follow-up append-only behavior.
+- Contract and decision relationship validity and single-active-contract guards.
+- Payment over-allocation prevention and contract status recalculation.
+- Immutable installment schedules and schedule-to-decision consistency.
+- Document purge timestamp calculation, attachment ownership/type consistency, replacement validation, and audit append-only behavior.
+- Document requirement identity protection.
 
-Those trigger/function migrations must be authored and reviewed before the database can be considered production-ready. Do not assume a rule is enforced merely because it appears in a workflow document.
+Review the SQL migration before applying it. The schema and migration files are not proof that the database has been created or migrated. The Neon database has not yet been connected or modified.
 
 ## IDs and money
 
-- Domain IDs are UUIDv7 generated in the application using `createUuidV7()`.
-- Better Auth IDs are text values generated using the same UUIDv7 generator.
-- Money uses whole IDR bigint values. The current Drizzle declarations use JavaScript number mode where values are expected to remain within safe integer bounds; validate this assumption at the API boundary. If any monetary amount may exceed `Number.MAX_SAFE_INTEGER`, switch those columns to bigint mode and serialize them explicitly.
-- Business dates are PostgreSQL `date`; audit timestamps are `timestamptz`. Better Auth adapter timestamps use timestamp without time zone as specified by the adapter schema.
+- Domain IDs use UUIDv7 generated in the application by createUuidV7().
+- Better Auth IDs are text values generated with the same UUIDv7 format.
+- Monetary columns use PostgreSQL bigint and Drizzle bigint mode. Serialize monetary values as decimal strings at API boundaries; do not convert to JavaScript number or floating point.
+- Business dates use PostgreSQL date; audit/system timestamps use timestamptz.
+- Better Auth adapter timestamps use timestamp without time zone as specified by its schema.
+
+## Runtime connection
+
+The Worker uses Neon serverless WebSocket Pool with Drizzle. The pool is created per request and closed in a finally block. Do not keep a WebSocket Pool at module scope or reuse it between Worker requests. Runtime may use a Neon pooled connection URL. Interactive transaction flows use the WebSocket driver.
 
 ## Migration workflow
 
-1. Review the generated SQL before applying it.
-2. Use a disposable PostgreSQL database or isolated Neon development branch.
-3. Apply and test schema and trigger migrations there first.
-4. Verify the resulting constraints and triggers from PostgreSQL catalogs.
-5. Do not apply migrations to production without an explicit release decision.
+1. Put the Neon direct connection URL in the local, untracked .env file as DATABASE_URL.
+2. Run npm run db:check to validate the migration chain.
+3. Run npm run db:migrate only against the intended Neon development branch.
+4. Verify expected tables, indexes, functions, triggers, and document requirement rows in PostgreSQL catalogs.
+5. Switch the Worker runtime configuration to the intended pooled connection URL in .dev.vars or Cloudflare secrets.
+6. Do not migrate staging or production until development integration tests pass and a release is explicitly approved.
 
-The initial schema migration has not yet been generated or applied to Neon.
+The migration guard rejects Neon hostnames containing -pooler for migration commands. It does not print the connection string.
