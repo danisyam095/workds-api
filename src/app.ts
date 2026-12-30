@@ -11,7 +11,7 @@ app.use(
       const configuredOrigins = context.env.CORS_ORIGINS ?? "";
       const allowedOrigins = configuredOrigins
         .split(",")
-        .map((value) => value.trim())
+        .map((value: string) => value.trim())
         .filter(Boolean);
 
       return allowedOrigins.includes(origin) ? origin : undefined;
