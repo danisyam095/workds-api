@@ -1,19 +1,8 @@
 import { Hono } from "hono";
+import { prospectsRoutes, membersRoutes, guarantorsRoutes, partnersRoutes, vehiclesRoutes, applicationDecisionsRoutes, applicationsRoutes, contractsRoutes, paymentsRoutes, targetsCalendarRoutes, reportsRoutes, documentsRoutes } from "./features";
 import { sql } from "drizzle-orm";
 import { createDb } from "./db";
 import { createAuth } from "./auth";
-import prospectsRoutes from "./routes/prospects";
-import membersRoutes from "./routes/members";
-import guarantorsRoutes from "./routes/guarantors";
-import partnersRoutes from "./routes/partners";
-import vehiclesRoutes from "./routes/vehicles";
-import applicationDecisionsRoutes from "./routes/application-decisions";
-import applicationsRoutes from "./routes/applications";
-import contractsRoutes from "./routes/contracts";
-import paymentsRoutes from "./routes/payments";
-import targetsCalendarRoutes from "./routes/targets-calendar";
-import reportsRoutes from "./routes/reports";
-import documentsRoutes from "./routes/documents";
 import { cors } from "hono/cors";
 import type { Bindings } from "./env";
 
