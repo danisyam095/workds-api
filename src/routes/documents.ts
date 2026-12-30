@@ -89,10 +89,6 @@ router.post("/documents/uploads", (c) => withOperator(c, async (db, session) => 
   if (!(await ownerExists(db, ownerType, ownerId))) return fail(c, 404, "OWNER_NOT_FOUND", "Pemilik dokumen tidak ditemukan.");
   const [requirement] = await db.select().from(documentRequirements).where(and(eq(documentRequirements.ownerType, ownerType), eq(documentRequirements.slotCode, slotCode))).limit(1);
   if (!requirement) return fail(c, 422, "DOCUMENT_SLOT_NOT_FOUND", "Slot dokumen tidak tersedia.");
-  const active = await db.select({ id: documentAttachments.id }).from(documentAttachments)
-    .innerJoin(documents, eq(documents.id, documentAttachments.documentId))
-    .where(and(ownerFilter(ownerType, ownerId), eq(documentAttachments.requirementId, requirement.id), eq(documentAttachments.isActive, true), eq(documents.status, "ACTIVE")));
-  if (active.length >= requirement.maxFiles) return fail(c, 409, "DOCUMENT_SLOT_FULL", "Kuota slot dokumen sudah penuh.");
   const id = createUuidV7(); const key = keyFor(id);
   await db.transaction(async (tx) => {
     await tx.insert(documents).values({ id, objectKey: key, status: "PENDING_UPLOAD" });
@@ -151,7 +147,6 @@ router.post("/documents/:id/complete", (c) => withOperator(c, async (db, session
     const current = await tx.select({ id: documentAttachments.id, documentId: documents.id }).from(documentAttachments)
       .innerJoin(documents, eq(documents.id, documentAttachments.documentId))
       .where(and(ownerFilter(type, ownerId), eq(documentAttachments.requirementId, row.reqId), eq(documentAttachments.isActive, true), eq(documents.status, "ACTIVE"))).for("update");
-    if (current.length >= requirement.maxFiles) return false;
     const now = new Date();
     for (const old of current) {
       await tx.update(documentAttachments).set({ isActive: false }).where(eq(documentAttachments.id, old.id));
