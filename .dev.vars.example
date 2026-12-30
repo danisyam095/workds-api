@@ -1,5 +1,8 @@
-# Copy to .dev.vars and fill only when the related integration is implemented.
-# Do not commit .dev.vars or real credentials.
+# Copy to .dev.vars and fill only with local development values.
+# Never commit .dev.vars or real credentials.
 
 CORS_ORIGINS=http://localhost:5173
+AUTH_TRUSTED_ORIGINS=http://localhost:5173
+BETTER_AUTH_URL=http://localhost:8787
 DATABASE_URL=
+BETTER_AUTH_SECRET=
