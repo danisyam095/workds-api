@@ -12,7 +12,7 @@ Start with docs/README.md.
 - API conventions: docs/API-CONVENTIONS.md
 - Authentication: docs/AUTHENTICATION.md
 - Client integration: docs/CLIENT-INTEGRATION.md
-- Development: docs/DEVELOPMENT.md
+- Development and deployment: docs/DEVELOPMENT.md
 
 Client agent skills:
 - Web: skills/web/SKILL.md
@@ -33,26 +33,30 @@ Implemented API modules cover prospects and follow-ups, master data, application
 
 ## Environments
 
-| Environment | Worker |
-| --- | --- |
-| Development | workds-api-dev |
-| Staging | workds-api-staging |
-| Production | workds-api |
+| Environment | Runtime | Cloudflare account |
+| --- | --- | --- |
+| Development | Local Wrangler at http://localhost:8787 | Not deployed |
+| Staging | Cloudflare Worker `workds-api-staging` | Dedicated Staging account |
+| Production | Cloudflare Worker `workds-api` | Dedicated Production account |
 
-All environments initially use Cloudflare Workers workers.dev URLs.
+Development uses the Neon Development database and the Development R2 bucket. Staging and Production use their own Neon databases, R2 buckets, and separate Cloudflare accounts.
 
 ## Local development
 
-Requirements: Node.js 22 or supported current LTS and npm.
+Requirements: Node.js 22 and npm.
 
 ```bash
 git clone https://github.com/danisyam095/workds-api.git
 cd workds-api
-npm install
+npm ci
 cp .dev.vars.example .dev.vars
+cp .env.example .env
 npm run typecheck
+npm test
 npm run dev
 ```
+
+The local API is available at http://localhost:8787. Check `GET /health` and `GET /health/ready`.
 
 ## Database commands
 
@@ -62,21 +66,10 @@ npm run db:migrate
 npm run db:studio
 ```
 
-Drizzle Kit reads DATABASE_URL from a local, untracked .env file. Verify the target Neon branch before applying migrations. The baseline migrations and document requirement slots are already applied to the isolated Development, Staging, and Production Neon projects. Verify the selected environment before running any migration.
+Drizzle Kit reads DATABASE_URL from the untracked local .env file. Use the Neon direct endpoint for migrations and bootstrap; the local Worker uses the pooled endpoint in .dev.vars. Verify the target Neon branch before applying migrations.
 
 ## Deployment
 
-Authenticate Wrangler with Cloudflare, configure secrets and exact origins for each environment, then deploy:
+Only Staging and Production are deployed to Cloudflare. Deployments are manual through GitHub Actions → Deploy Worker. Configure the `staging` and `production` GitHub Environments with their own Cloudflare account ID, API token, Neon connection, R2 credentials, and Worker URL. Configure Production with required reviewers.
 
-```bash
-npx wrangler login
-npm run deploy:dev
-npm run deploy:staging
-npm run deploy:production
-```
-
-Cloudflare Worker secrets must be configured separately for each environment. Never commit real credentials or .dev.vars.
-
-## Repository boundaries
-
-This is a new backend project. It does not modify or import operational data from the existing marketing-assistant repository.
+Never commit real credentials or `.dev.vars`. Do not deploy Development to Cloudflare.
