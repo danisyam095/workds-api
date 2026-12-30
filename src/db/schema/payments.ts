@@ -1,13 +1,14 @@
+import { createUuidV7 } from "../id";
 import { sql } from 'drizzle-orm';
 import { bigint, check, date, foreignKey, index, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { PaymentMethodEnum } from './enums';
 import { installmentSchedules } from './installment-schedules';
 
 export const payments = pgTable('payments', {
-	id: uuid('id').notNull().primaryKey(),
+	id: uuid('id').notNull().primaryKey().$defaultFn(createUuidV7),
 	installmentScheduleId: uuid('installment_schedule_id').notNull(),
 	paymentDate: date('payment_date', { mode: 'date' }).notNull(),
-	amount: bigint('amount', { mode: 'number' }).notNull(),
+	amount: bigint('amount', { mode: 'bigint' }).notNull(),
 	paymentMethod: PaymentMethodEnum('payment_method').notNull(),
 	notes: text('notes'),
 	createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
