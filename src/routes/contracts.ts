@@ -5,8 +5,6 @@ import {
   applicationDecisions,
   applications,
   contracts,
-  applications,
-  applicationDecisions,
   installmentSchedules,
   payments,
   members,
