@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { sql } from "drizzle-orm";
 import { createDb } from "./db";
+import { createAuth } from "./auth";
 import { cors } from "hono/cors";
 import type { Bindings } from "./env";
 
@@ -21,9 +22,19 @@ app.use(
     allowMethods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
     allowHeaders: ["Content-Type", "Authorization"],
     credentials: true,
+    exposeHeaders: ["set-auth-token"],
     maxAge: 600,
   }),
 );
+
+app.on(["GET", "POST"], "/api/auth/*", async (context) => {
+  const { auth, pool } = createAuth(context.env);
+  try {
+    return await auth.handler(context.req.raw);
+  } finally {
+    await pool.end();
+  }
+});
 
 app.get("/", (context) =>
   context.json({
