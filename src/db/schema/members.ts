@@ -1,9 +1,10 @@
+import { createUuidV7 } from "../id";
 import { sql } from 'drizzle-orm';
 import { boolean, check, date, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { GenderEnum, MaritalStatusEnum, ReligionEnum } from './enums';
 
 export const members = pgTable('members', {
-	id: uuid('id').notNull().primaryKey(),
+	id: uuid('id').notNull().primaryKey().$defaultFn(createUuidV7),
 	nationalId: text('national_id').notNull().unique('members_national_id_key'),
 	name: text('name').notNull(),
 	placeOfBirth: text('place_of_birth').notNull(),
