@@ -177,7 +177,7 @@ router.get("/reports/ro/:memberId", async (context) =>
     }
     const today = new Date(jakartaToday() + "T00:00:00.000Z");
     const sixMonthsAgo = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - 6, today.getUTCDate()));
-    const contractsData = Array.from(contractsMap.values()).map((contract) => {
+    const contractsData = Array.from(contractsMap.values()).map((contract, index, all) => {
       const installments = Array.from(contract.installments.entries()).map(([number, item]) => ({
         installmentNumber: number,
         dueDate: item.dueDate,
@@ -189,9 +189,17 @@ router.get("/reports/ro/:memberId", async (context) =>
           : Math.floor((today.getTime() - new Date(item.dueDate + "T00:00:00.000Z").getTime()) / 86_400_000),
         payments: item.payments,
       }));
+      const previous = index > 0 ? all[index - 1] : null;
+      const amount = contract.finalLoanAmount === null ? null : BigInt(contract.finalLoanAmount);
+      const previousAmount = previous?.finalLoanAmount == null ? null : BigInt(previous.finalLoanAmount);
       return {
         id: contract.id, contractNumber: contract.contractNumber, bookingDate: contract.bookingDate,
         status: contract.status, closureSource: contract.closureSource, finalLoanAmount: contract.finalLoanAmount,
+        previousContract: previous ? {
+          id: previous.id, contractNumber: previous.contractNumber, bookingDate: previous.bookingDate,
+          finalLoanAmount: previous.finalLoanAmount,
+        } : null,
+        amountDifferenceFromPrevious: amount === null || previousAmount === null ? null : (amount - previousAmount).toString(),
         installments,
       };
     });
