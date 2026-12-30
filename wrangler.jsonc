@@ -25,7 +25,10 @@
           "binding": "FILES",
           "bucket_name": "workds-api-files-dev"
         }
-      ]
+      ],
+      "triggers": {
+        "crons": []
+      }
     },
     "staging": {
       "name": "workds-api-staging",
@@ -41,7 +44,10 @@
           "binding": "FILES",
           "bucket_name": "workds-api-files-staging"
         }
-      ]
+      ],
+      "triggers": {
+        "crons": []
+      }
     }
   },
   "vars": {
@@ -55,5 +61,10 @@
       "binding": "FILES",
       "bucket_name": "workds-api-files-production"
     }
-  ]
+  ],
+  "triggers": {
+    "crons": [
+      "0 0 * * *"
+    ]
+  }
 }
