@@ -272,8 +272,9 @@ router.patch("/payments/:id", async (context) =>
         .innerJoin(contracts, eq(contracts.id, installmentSchedules.contractId))
         .where(eq(payments.id, id.data)).limit(1);
       if (!ref) return { kind: "missing" as const };
-      await tx.select({ id: contracts.id }).from(contracts).where(eq(contracts.id, ref.contractId)).for("update").limit(1);
-      if (ref.contractStatus === "PAID_OFF" && ref.closureSource === "TOP_UP") return { kind: "locked" as const };
+      const [lockedContract] = await tx.select({ status: contracts.status, closureSource: contracts.closureSource })
+        .from(contracts).where(eq(contracts.id, ref.contractId)).for("update").limit(1);
+      if (lockedContract?.status === "PAID_OFF" && lockedContract.closureSource === "TOP_UP") return { kind: "locked" as const };
       const [payment] = await tx.select().from(payments).where(eq(payments.id, id.data)).for("update").limit(1);
       if (!payment) return { kind: "missing" as const };
       const [schedule] = await tx.select().from(installmentSchedules).where(eq(installmentSchedules.id, payment.installmentScheduleId)).for("update").limit(1);
@@ -311,8 +312,9 @@ router.delete("/payments/:id", async (context) =>
         .innerJoin(contracts, eq(contracts.id, installmentSchedules.contractId))
         .where(eq(payments.id, id.data)).limit(1);
       if (!ref) return { kind: "missing" as const };
-      await tx.select({ id: contracts.id }).from(contracts).where(eq(contracts.id, ref.contractId)).for("update").limit(1);
-      if (ref.contractStatus === "PAID_OFF" && ref.closureSource === "TOP_UP") return { kind: "locked" as const };
+      const [lockedContract] = await tx.select({ status: contracts.status, closureSource: contracts.closureSource })
+        .from(contracts).where(eq(contracts.id, ref.contractId)).for("update").limit(1);
+      if (lockedContract?.status === "PAID_OFF" && lockedContract.closureSource === "TOP_UP") return { kind: "locked" as const };
       const [payment] = await tx.select().from(payments).where(eq(payments.id, id.data)).for("update").limit(1);
       if (!payment) return { kind: "missing" as const };
       await tx.delete(payments).where(eq(payments.id, payment.id));
