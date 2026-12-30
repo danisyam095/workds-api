@@ -142,7 +142,7 @@ app.notFound((context) =>
 
 app.onError((error, context) => {
   console.error("Unhandled API error", {
-    message: error.message,
+    name: error.name,
     path: context.req.path,
     method: context.req.method,
   });
