@@ -1,8 +1,9 @@
 import { Hono } from "hono";
-import { eq } from "drizzle-orm";
+import { count, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import {
   applications,
+  applicationDecisions,
   contracts,
   guarantors,
   members,
@@ -440,6 +441,73 @@ router.post("/applications", async (context) =>
       }
       throw error;
     }
+  }),
+);
+
+
+function serializeRow(row: Record<string, unknown>) {
+  return Object.fromEntries(Object.entries(row).map(([key, value]) => [
+    key,
+    typeof value === "bigint" ? value.toString() : value,
+  ]));
+}
+
+router.get("/applications", async (context) =>
+  withOperator(context, async (database) => {
+    const parsed = z.object({
+      q: z.string().trim().max(100).optional(),
+      page: z.coerce.number().int().min(1).default(1),
+      pageSize: z.coerce.number().int().refine((value) => [20, 50, 100].includes(value)).default(20),
+    }).safeParse(context.req.query());
+    if (!parsed.success) return context.json({ success: false, error: { code: "VALIDATION_ERROR", message: "Parameter daftar Pengajuan tidak valid.", details: parsed.error.issues } }, 422);
+    const { page, pageSize } = parsed.data;
+    const rows = await database.select({
+      id: applications.id,
+      prospectId: applications.prospectId,
+      applicationDate: applications.applicationDate,
+      applicationType: applications.applicationType,
+      applicationSource: applications.applicationSource,
+      memberName: applications.memberSnapshotName,
+      memberNationalId: applications.memberSnapshotNationalId,
+      vehiclePlate: applications.vehicleSnapshotLicensePlate,
+      requestedLoanAmount: applications.requestedLoanAmount,
+      requestedTenorMonths: applications.requestedTenorMonths,
+      requestedMonthlyInstallmentAmount: applications.requestedMonthlyInstallmentAmount,
+      submittedAt: applications.submittedAt,
+      decisionOutcome: applicationDecisions.outcome,
+      contractId: contracts.id,
+      contractNumber: applicationDecisions.contractNumber,
+      contractStatus: contracts.status,
+    }).from(applications)
+      .leftJoin(applicationDecisions, eq(applicationDecisions.applicationId, applications.id))
+      .leftJoin(contracts, eq(contracts.applicationId, applications.id))
+      .orderBy(desc(applications.applicationDate), desc(applications.createdAt), desc(applications.id))
+      .limit(pageSize).offset((page - 1) * pageSize);
+    const [totalRow] = await database.select({ total: count() }).from(applications);
+    return context.json({
+      success: true,
+      data: rows.map((row) => serializeRow(row)),
+      pagination: { page, pageSize, total: totalRow?.total ?? 0, totalPages: Math.ceil((totalRow?.total ?? 0) / pageSize) },
+    });
+  }),
+);
+
+router.get("/applications/:id", async (context) =>
+  withOperator(context, async (database) => {
+    const id = z.string().uuid().safeParse(context.req.param("id"));
+    if (!id.success) return context.json({ success: false, error: { code: "VALIDATION_ERROR", message: "ID Pengajuan tidak valid." } }, 422);
+    const [application] = await database.select().from(applications).where(eq(applications.id, id.data)).limit(1);
+    if (!application) return context.json({ success: false, error: { code: "NOT_FOUND", message: "Pengajuan tidak ditemukan." } }, 404);
+    const [decision] = await database.select().from(applicationDecisions).where(eq(applicationDecisions.applicationId, id.data)).limit(1);
+    const [contract] = await database.select().from(contracts).where(eq(contracts.applicationId, id.data)).limit(1);
+    return context.json({
+      success: true,
+      data: {
+        application: serializeRow(application),
+        decision: decision ? serializeRow(decision) : null,
+        contract: contract ? serializeRow(contract) : null,
+      },
+    });
   }),
 );
 
