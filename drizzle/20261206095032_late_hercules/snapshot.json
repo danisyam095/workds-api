@@ -1,0 +1,110 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "28563bca-41f7-46f6-8468-d702d69e1539",
+  "prevIds": [
+    "851cd047-d3a8-44fb-8556-285579e27cc2"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "rate_limits",
+        "id"
+      ],
+      "writes": [
+        "s|col|public.rate_limits.id",
+        "n|col|public.rate_limits.id",
+        "e|col|public.rate_limits.id"
+      ],
+      "reads": [
+        "n|tbl|public.rate_limits",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_pk",
+      "statementTarget": [
+        "table",
+        "public",
+        "rate_limits"
+      ],
+      "writes": [
+        "s|pk|public.rate_limits"
+      ],
+      "reads": [
+        "n|tbl|public.rate_limits",
+        "n|sch|public",
+        "n|col|public.rate_limits.id"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.rate_limits.key"
+      ],
+      "sqlHash": "264e18e2dc8d5ef0"
+    },
+    {
+      "statementType": "add_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "rate_limits"
+      ],
+      "writes": [
+        "s|uq|public.rate_limits.rate_limits_key_key",
+        "n|uq|public.rate_limits.rate_limits_key_key",
+        "e|uq|public.rate_limits.rate_limits_key_key",
+        "n|con|public.rate_limits.rate_limits_key_key",
+        "n|rel|public.rate_limits_key_key"
+      ],
+      "reads": [
+        "n|tbl|public.rate_limits",
+        "n|sch|public",
+        "n|col|public.rate_limits.key"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_limits",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rate_limits",
+        "name": "rate_limits_key_key",
+        "nameExplicit": true,
+        "columns": [
+          "key"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "pks\u0000[\"public\",\"rate_limits\",\"rate_limits_pkey\"]",
+      "set": {
+        "columns": [
+          "id"
+        ]
+      }
+    }
+  ]
+}
