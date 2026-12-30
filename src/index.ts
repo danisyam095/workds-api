@@ -1,13 +1,16 @@
 import app from "./app";
 import type { Bindings } from "./env";
 
+type ScheduledEvent = { cron: string; scheduledTime: number };
+type WorkerExecutionContext = { waitUntil(promise: Promise<unknown>): void };
+
 export default {
   fetch: app.fetch,
-  scheduled(_controller: ScheduledController, env: Bindings, context: ExecutionContext) {
+  scheduled(_controller: ScheduledEvent, env: Bindings, context: WorkerExecutionContext) {
     const request = new Request("https://workds-api.internal/api/v1/documents/cleanup", {
       method: "POST",
       headers: { authorization: "Bearer " + (env.DOCUMENT_CLEANUP_SECRET ?? "") },
     });
-    context.waitUntil(app.fetch(request, env, context));
+    context.waitUntil(app.fetch(request, env, context as never));
   },
-} satisfies ExportedHandler<Bindings>;
+};
