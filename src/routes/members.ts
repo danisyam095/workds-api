@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { and, count, desc, eq, ilike, or } from "drizzle-orm";
+import { count, desc, eq, ilike, or } from "drizzle-orm";
 import { z } from "zod";
 import { members } from "../db/schema";
 import type { Bindings } from "../env";
@@ -17,6 +17,10 @@ const address = {
   addressPostalCode: z.string().trim().min(1),
   addressDetails: z.string().trim().min(1),
 };
+const dateOnly = z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/).refine(value => {
+  const date = new Date(value + "T00:00:00Z");
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}).transform(value => new Date(value + "T00:00:00Z"));
 const schema = z.object({
   nationalId: z.string().trim().regex(/^\d{16}$/),
   name: z.string().trim().min(1),
@@ -39,11 +43,6 @@ function normalizePhone(value: string) {
   if(s.startsWith("8")) return "+62"+s;
   return s;
 }
-const dateOnly = z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/).refine(value => {
-  const date = new Date(value + "T00:00:00Z");
-  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
-});
-
 function serialize(row: typeof members.$inferSelect) {
   return {...row,dateOfBirth:row.dateOfBirth.toISOString().slice(0,10),createdAt:row.createdAt.toISOString(),updatedAt:row.updatedAt.toISOString()};
 }
@@ -66,7 +65,7 @@ router.get("/members", c=>withOperator(c,async db=>{
 router.post("/members",c=>withOperator(c,async db=>{
   let body:unknown;try{body=await c.req.json()}catch{return invalid(c,[{message:"Body harus JSON valid."}])}
   const p=schema.safeParse(body);if(!p.success)return invalid(c,p.error.issues);
-  try{const [row]=await db.insert(members).values({...p.data,dateOfBirth:new Date(p.data.dateOfBirth+"T00:00:00Z")}).returning();return c.json({success:true,data:serialize(row)},201)}catch(e){if(unique(e))return conflict(c);throw e}
+  try{const [row]=await db.insert(members).values({...p.data,dateOfBirth:p.data.dateOfBirth}).returning();return c.json({success:true,data:serialize(row)},201)}catch(e){if(unique(e))return conflict(c);throw e}
 }));
 router.get("/members/:id",c=>withOperator(c,async db=>{
   const id=z.string().uuid().safeParse(c.req.param("id"));if(!id.success)return invalid(c,id.error.issues);
@@ -78,7 +77,7 @@ router.patch("/members/:id",c=>withOperator(c,async db=>{
   const id=z.string().uuid().safeParse(c.req.param("id"));if(!id.success)return invalid(c,id.error.issues);
   let body:unknown;try{body=await c.req.json()}catch{return invalid(c,[{message:"Body harus JSON valid."}])}
   const p=patchSchema.safeParse(body);if(!p.success)return invalid(c,p.error.issues);
-  const values={...p.data,...(p.data.dateOfBirth?{dateOfBirth:new Date(p.data.dateOfBirth+"T00:00:00Z")}:{ }),updatedAt:new Date()};
+  const values={...p.data,...(p.data.dateOfBirth?{dateOfBirth:p.data.dateOfBirth}:{ }),updatedAt:new Date()};
   try{const [row]=await db.update(members).set(values).where(eq(members.id,id.data)).returning();if(!row)return c.json({success:false,error:{code:"NOT_FOUND",message:"Anggota tidak ditemukan."}},404);return c.json({success:true,data:serialize(row)})}catch(e){if(unique(e))return conflict(c);throw e}
 }));
 export default router;
