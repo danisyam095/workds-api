@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { and, eq, sum } from "drizzle-orm";
+import { eq, sum } from "drizzle-orm";
 import { z } from "zod";
 import { contracts, installmentSchedules, payments } from "../db/schema";
 import type { Bindings } from "../env";
