@@ -8,6 +8,7 @@ Start with docs/README.md.
 
 - Project status: docs/PROJECT-STATUS.md
 - Database schema: docs/DATABASE-SCHEMA.md
+- Master Data API: docs/API-MASTER-DATA.md
 - API conventions: docs/API-CONVENTIONS.md
 - Authentication: docs/AUTHENTICATION.md
 - Client integration: docs/CLIENT-INTEGRATION.md
