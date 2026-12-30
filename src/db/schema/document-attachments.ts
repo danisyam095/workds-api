@@ -1,3 +1,4 @@
+import { createUuidV7 } from "../id";
 import { sql } from 'drizzle-orm';
 import { boolean, check, foreignKey, index, pgTable, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { applications } from './applications';
@@ -10,7 +11,7 @@ import { payments } from './payments';
 import { prospects } from './prospects';
 
 export const documentAttachments = pgTable('document_attachments', {
-	id: uuid('id').notNull().primaryKey(),
+	id: uuid('id').notNull().primaryKey().$defaultFn(createUuidV7),
 	documentId: uuid('document_id').notNull().unique('document_attachments_document_id_key'),
 	prospectId: uuid('prospect_id'),
 	followUpId: uuid('follow_up_id'),
