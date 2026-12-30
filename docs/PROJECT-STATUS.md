@@ -12,7 +12,7 @@ workds-api is a new REST API backend for Workds, separate from the existing mark
 | HTTP framework | Hono | Implemented |
 | Language | TypeScript | Configured |
 | Database | Neon PostgreSQL | Serverless driver scaffolded; no database URL configured |
-| ORM and migrations | Drizzle ORM | 22-table schema definitions added; initial migration not yet generated/applied |
+| ORM and migrations | Drizzle ORM | 22-table schema and three schema-only migration steps added; not applied to Neon |
 | Authentication | Better Auth | Handler and single-operator configuration added; not operational until database and bootstrap setup |
 | Transactional email | Resend | Selected; not integrated |
 | Object storage | Cloudflare R2 | Planned; not configured |
@@ -32,17 +32,15 @@ The API is designed for Web, Android, and Desktop with one shared account system
 
 /health is a liveness check. /health/ready checks the Neon connection and returns HTTP 503 when the database is unavailable or not configured.
 
-## Database schema
+## Database schema and migrations
 
-Drizzle schema modules define 22 planned tables: five authentication tables, two prospecting tables, four master-data tables, two application tables, three financing tables, two target/calendar tables, and four document-management tables.
-
-The schema is not yet an applied database migration. Some cross-row and lifecycle rules require PostgreSQL triggers/functions in addition to the Drizzle table declarations. See DATABASE-SCHEMA.md.
+Drizzle schema modules define 22 tables. Three migration steps provide the baseline schema, database functions/triggers, and static document slot configuration. They contain no operational/customer data. Migrations have not been applied because no Neon database credentials have been provided.
 
 ## Authentication
 
-Better Auth is configured for email/password sign-in with public signup disabled, seven-day sessions, database-backed rate limiting, UUIDv7 text IDs, and bearer token support for native clients. The initial operator bootstrap, database migrations, and end-to-end auth tests remain pending.
+Better Auth is configured for email/password sign-in with public signup disabled, seven-day sessions, database-backed rate limiting, UUIDv7 text IDs, and bearer token support for native clients. The initial operator bootstrap, database migration execution, and end-to-end auth tests remain pending.
 
-## Planned API areas
+## Planned business API areas
 
 - Current account and session management.
 - Prospect and follow-up management.
