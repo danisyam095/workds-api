@@ -220,18 +220,30 @@ router.post("/documents/cleanup", async (c) => {
   const { db, pool } = createDb(c.env);
   try {
     const now = new Date();
-    const stale = await db.select({ id: documents.id, key: documents.objectKey }).from(documents).where(and(eq(documents.status, "PENDING_UPLOAD"), lt(documents.createdAt, new Date(now.getTime()-86_400_000)))).limit(25);
+    const stale = await db.select({ id: documents.id, key: documents.objectKey, slotCode: documentRequirements.slotCode }).from(documents)
+      .innerJoin(documentAttachments, eq(documentAttachments.documentId, documents.id))
+      .innerJoin(documentRequirements, eq(documentRequirements.id, documentAttachments.requirementId))
+      .where(and(eq(documents.status, "PENDING_UPLOAD"), lt(documents.createdAt, new Date(now.getTime()-86_400_000)))).limit(25);
     for (const row of stale) {
       await c.env.FILES.delete(row.key);
       await db.update(documents).set({ status: "FAILED", purgedAt: now }).where(eq(documents.id, row.id));
+      await db.insert(documentAuditEvents).values({ id: createUuidV7(), documentId: row.id, eventType: "UPLOAD_EXPIRED", slotCode: row.slotCode });
+      await db.insert(documentAuditEvents).values({ id: createUuidV7(), documentId: row.id, eventType: "OBJECT_PURGED", slotCode: row.slotCode });
     }
-    const expired = await db.select({ id: documents.id, key: documents.objectKey }).from(documents).where(and(eq(documents.status, "DELETED"), lt(documents.purgeEligibleAt, now))).limit(Math.max(0,25-stale.length));
+    const expired = await db.select({ id: documents.id, key: documents.objectKey, slotCode: documentRequirements.slotCode }).from(documents)
+      .innerJoin(documentAttachments, eq(documentAttachments.documentId, documents.id))
+      .innerJoin(documentRequirements, eq(documentRequirements.id, documentAttachments.requirementId))
+      .where(and(eq(documents.status, "DELETED"), lt(documents.purgeEligibleAt, now))).limit(Math.max(0,25-stale.length));
     for (const row of expired) {
       await db.update(documents).set({ status: "PURGE_PENDING" }).where(eq(documents.id, row.id));
       await c.env.FILES.delete(row.key);
       await db.update(documents).set({ status: "PURGED", purgedAt: now }).where(eq(documents.id, row.id));
+      await db.insert(documentAuditEvents).values({ id: createUuidV7(), documentId: row.id, eventType: "OBJECT_PURGED", slotCode: row.slotCode });
     }
-    const failed = await db.select({ id: documents.id, key: documents.objectKey, status: documents.status }).from(documents).where(and(or(eq(documents.status,"FAILED"),eq(documents.status,"PURGE_PENDING")),isNull(documents.purgedAt))).limit(Math.max(0,25-stale.length-expired.length));
+    const failed = await db.select({ id: documents.id, key: documents.objectKey, status: documents.status, slotCode: documentRequirements.slotCode }).from(documents)
+      .innerJoin(documentAttachments, eq(documentAttachments.documentId, documents.id))
+      .innerJoin(documentRequirements, eq(documentRequirements.id, documentAttachments.requirementId))
+      .where(and(or(eq(documents.status,"FAILED"),eq(documents.status,"PURGE_PENDING")),isNull(documents.purgedAt))).limit(Math.max(0,25-stale.length-expired.length));
     for (const row of failed) {
       await c.env.FILES.delete(row.key);
       await db.update(documents).set({ ...(row.status === "PURGE_PENDING" ? { status: "PURGED" as const } : {}), purgedAt: now }).where(eq(documents.id,row.id));
