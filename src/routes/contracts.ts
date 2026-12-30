@@ -61,27 +61,30 @@ router.post("/applications/:id/contract", async (context) =>
           memberId: applications.memberId,
           applicationType: applications.applicationType,
           previousContractNumber: applications.previousContractNumber,
-          decisionId: applicationDecisions.id,
-          decisionOutcome: applicationDecisions.outcome,
-          contractNumber: applicationDecisions.contractNumber,
-          finalTenorMonths: applicationDecisions.finalTenorMonths,
-          finalMonthlyInstallmentAmount: applicationDecisions.finalMonthlyInstallmentAmount,
-          firstDueDate: applicationDecisions.firstDueDate,
         })
           .from(applications)
-          .leftJoin(applicationDecisions, eq(applicationDecisions.applicationId, applications.id))
           .where(eq(applications.id, applicationId.data))
           .for("update")
           .limit(1);
 
         if (!application) return { kind: "not_found" as const };
+        const [decision] = await transaction.select({
+          id: applicationDecisions.id,
+          outcome: applicationDecisions.outcome,
+          contractNumber: applicationDecisions.contractNumber,
+          finalTenorMonths: applicationDecisions.finalTenorMonths,
+          finalMonthlyInstallmentAmount: applicationDecisions.finalMonthlyInstallmentAmount,
+          firstDueDate: applicationDecisions.firstDueDate,
+        }).from(applicationDecisions)
+          .where(eq(applicationDecisions.applicationId, application.id))
+          .limit(1);
         if (
-          !application.decisionId ||
-          (application.decisionOutcome !== "APPROVED" && application.decisionOutcome !== "APPROVED_WITH_CHANGES") ||
-          !application.contractNumber ||
-          !application.finalTenorMonths ||
-          !application.finalMonthlyInstallmentAmount ||
-          !application.firstDueDate
+          !decision ||
+          (decision.outcome !== "APPROVED" && decision.outcome !== "APPROVED_WITH_CHANGES") ||
+          !decision.contractNumber ||
+          !decision.finalTenorMonths ||
+          !decision.finalMonthlyInstallmentAmount ||
+          !decision.firstDueDate
         ) return { kind: "not_ready" as const };
 
         const [existingContract] = await transaction.select({ id: contracts.id })
@@ -129,16 +132,16 @@ router.post("/applications/:id/contract", async (context) =>
         await transaction.insert(contracts).values({
           id: contractId,
           applicationId: application.id,
-          applicationDecisionId: application.decisionId,
+          applicationDecisionId: decision.id,
           bookingDate: parsed.data.bookingDate,
         });
 
-        const schedules = Array.from({ length: application.finalTenorMonths }, (_, index) => ({
+        const schedules = Array.from({ length: decision.finalTenorMonths }, (_, index) => ({
           id: createUuidV7(),
           contractId,
           installmentNumber: index + 1,
-          dueDate: addCalendarMonths(application.firstDueDate!, index),
-          amount: application.finalMonthlyInstallmentAmount!,
+          dueDate: addCalendarMonths(decision.firstDueDate!, index),
+          amount: decision.finalMonthlyInstallmentAmount!,
         }));
         await transaction.insert(installmentSchedules).values(schedules);
 
@@ -149,7 +152,7 @@ router.post("/applications/:id/contract", async (context) =>
         return {
           kind: "created" as const,
           contractId,
-          contractNumber: application.contractNumber,
+          contractNumber: decision.contractNumber,
           bookingDate: parsed.data.bookingDate,
           installmentCount: schedules.length,
           topUpContractId,
