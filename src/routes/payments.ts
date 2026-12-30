@@ -316,7 +316,7 @@ router.delete("/payments/:id", async (context) =>
       const [payment] = await tx.select().from(payments).where(eq(payments.id, id.data)).for("update").limit(1);
       if (!payment) return { kind: "missing" as const };
       await tx.delete(payments).where(eq(payments.id, payment.id));
-      await refreshContractStatus(tx, ref.contractId);
+      await refreshContractStatus(tx as unknown as RequestDatabase, ref.contractId);
       return { kind: "deleted" as const };
     });
     if (result.kind === "missing") return context.json({ success: false, error: { code: "NOT_FOUND", message: "Pembayaran tidak ditemukan." } }, 404);
