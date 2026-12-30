@@ -7,10 +7,11 @@ This documentation describes the current backend foundation and the intended cli
 1. [Project status](./PROJECT-STATUS.md) — what exists versus what is planned.
 2. [Database schema](./DATABASE-SCHEMA.md) — table inventory, types, and migration caveats.
 3. [Prospect and Follow-up API](./API-PROSPECTS.md) — implemented prospect and follow-up endpoints.
-4. [API conventions](./API-CONVENTIONS.md) — URL, request, response, and error conventions.
-5. [Authentication](./AUTHENTICATION.md) — shared identity and platform-specific session transport.
-6. [Client integration](./CLIENT-INTEGRATION.md) — platform requirements for Web, Android, and Desktop.
-7. [Local development and deployment](./DEVELOPMENT.md) — run and deploy the Worker.
+4. [Master Data API](./API-MASTER-DATA.md) — member, guarantor, partner, and vehicle endpoints.
+5. [API conventions](./API-CONVENTIONS.md) — URL, request, response, and error conventions.
+6. [Authentication](./AUTHENTICATION.md) — shared identity and platform-specific session transport.
+7. [Client integration](./CLIENT-INTEGRATION.md) — platform requirements for Web, Android, and Desktop.
+8. [Local development and deployment](./DEVELOPMENT.md) — run and deploy the Worker.
 ## Client agent skills
 
 - [Web client skill](../skills/web/SKILL.md)
