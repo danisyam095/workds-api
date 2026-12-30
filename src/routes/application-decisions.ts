@@ -140,7 +140,7 @@ router.put("/applications/:id/decision", (context) =>
       const missingSlots = await findMissingRequiredSlots(transaction, id.data);
       if (missingSlots.length > 0) return { kind: "documents_incomplete" as const, missingSlots };
 
-      const approved = value.outcome === "APPROVED" || value.outcome === "APPROVED_WITH_CHANGES";
+      const approved = "contractNumber" in value;
       const fields = {
         outcome: value.outcome,
         contractNumber: approved ? value.contractNumber : null,
