@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { eq, sum } from "drizzle-orm";
+import { and, eq, ne, sum } from "drizzle-orm";
 import { z } from "zod";
 import { contracts, installmentSchedules, payments } from "../db/schema";
 import type { Bindings } from "../env";
@@ -221,6 +221,107 @@ router.get("/contracts/:id/payments", async (context) =>
       remainingAmount: (BigInt(item.amount) - item.paidAmount).toString(),
     }));
     return context.json({ success: true, data });
+  }),
+);
+
+
+const paymentUpdateSchema = z.object({
+  paymentDate: dateOnly.optional(),
+  amount: money.optional(),
+  paymentMethod: z.enum(["PRINT_RV", "OFFICE", "RETAIL", "TRANSFER"]).optional(),
+  notes: z.string().trim().max(1000).nullable().optional(),
+}).strict().refine((value) => Object.keys(value).length > 0);
+
+async function refreshContractStatus(transaction: Parameters<Parameters<ReturnType<typeof withOperator>>[1]>[0], contractId: string) {
+  const [contract] = await transaction.select({ status: contracts.status, closureSource: contracts.closureSource })
+    .from(contracts).where(eq(contracts.id, contractId)).for("update").limit(1);
+  if (!contract || (contract.status === "PAID_OFF" && contract.closureSource === "TOP_UP")) return;
+  const schedules = await transaction.select({ id: installmentSchedules.id, amount: installmentSchedules.amount })
+    .from(installmentSchedules).where(eq(installmentSchedules.contractId, contractId));
+  const paidRows = await transaction.select({
+    scheduleId: payments.installmentScheduleId, total: sum(payments.amount),
+  }).from(payments)
+    .innerJoin(installmentSchedules, eq(installmentSchedules.id, payments.installmentScheduleId))
+    .where(eq(installmentSchedules.contractId, contractId))
+    .groupBy(payments.installmentScheduleId);
+  const totals = new Map(paidRows.map((row) => [row.scheduleId, BigInt(row.total ?? "0")]));
+  const allPaid = schedules.length > 0 && schedules.every((schedule) => (totals.get(schedule.id) ?? 0n) >= schedule.amount);
+  await transaction.update(contracts).set({
+    status: allPaid ? "PAID_OFF" : "ACTIVE",
+    closureSource: allPaid ? "PAYMENT" : null,
+    updatedAt: new Date(),
+  }).where(eq(contracts.id, contractId));
+}
+
+router.patch("/payments/:id", async (context) =>
+  withOperator(context, async (database) => {
+    const id = z.string().uuid().safeParse(context.req.param("id"));
+    if (!id.success) return context.json({ success: false, error: { code: "VALIDATION_ERROR", message: "ID pembayaran tidak valid." } }, 422);
+    let body: unknown;
+    try { body = await context.req.json(); } catch { return context.json({ success: false, error: { code: "VALIDATION_ERROR", message: "Body harus JSON." } }, 422); }
+    const parsed = paymentUpdateSchema.safeParse(body);
+    if (!parsed.success) return context.json({ success: false, error: { code: "VALIDATION_ERROR", message: "Data pembayaran tidak valid.", details: parsed.error.issues } }, 422);
+    const result = await database.transaction(async (tx) => {
+      const [ref] = await tx.select({
+        payment: payments,
+        contractId: contracts.id,
+        contractStatus: contracts.status,
+        closureSource: contracts.closureSource,
+      }).from(payments)
+        .innerJoin(installmentSchedules, eq(installmentSchedules.id, payments.installmentScheduleId))
+        .innerJoin(contracts, eq(contracts.id, installmentSchedules.contractId))
+        .where(eq(payments.id, id.data)).limit(1);
+      if (!ref) return { kind: "missing" as const };
+      await tx.select({ id: contracts.id }).from(contracts).where(eq(contracts.id, ref.contractId)).for("update").limit(1);
+      if (ref.contractStatus === "PAID_OFF" && ref.closureSource === "TOP_UP") return { kind: "locked" as const };
+      const [payment] = await tx.select().from(payments).where(eq(payments.id, id.data)).for("update").limit(1);
+      if (!payment) return { kind: "missing" as const };
+      const [schedule] = await tx.select().from(installmentSchedules).where(eq(installmentSchedules.id, payment.installmentScheduleId)).for("update").limit(1);
+      if (!schedule) return { kind: "missing" as const };
+      const [sumRow] = await tx.select({ total: sum(payments.amount) }).from(payments)
+        .where(and(eq(payments.installmentScheduleId, schedule.id), ne(payments.id, payment.id)));
+      const alreadyPaid = BigInt(sumRow?.total ?? "0");
+      const newAmount = parsed.data.amount ?? payment.amount;
+      if (alreadyPaid + newAmount > schedule.amount) return { kind: "overpayment" as const, remaining: schedule.amount - alreadyPaid };
+      const [updated] = await tx.update(payments).set({
+        ...parsed.data,
+        updatedAt: new Date(),
+      }).where(eq(payments.id, payment.id)).returning();
+      await refreshContractStatus(tx, ref.contractId);
+      return { kind: "updated" as const, payment: updated };
+    });
+    if (result.kind === "missing") return context.json({ success: false, error: { code: "NOT_FOUND", message: "Pembayaran tidak ditemukan." } }, 404);
+    if (result.kind === "locked") return context.json({ success: false, error: { code: "CONTRACT_CLOSED", message: "Pembayaran pada Kontrak top-up yang sudah ditutup tidak dapat diubah." } }, 409);
+    if (result.kind === "overpayment") return context.json({ success: false, error: { code: "PAYMENT_EXCEEDS_REMAINING", message: "Nominal melebihi sisa angsuran.", details: { remainingAmount: result.remaining.toString() } } }, 409);
+    return context.json({ success: true, data: { ...result.payment, amount: result.payment.amount.toString(), paymentDate: result.payment.paymentDate.toISOString().slice(0,10) } });
+  }),
+);
+
+router.delete("/payments/:id", async (context) =>
+  withOperator(context, async (database) => {
+    const id = z.string().uuid().safeParse(context.req.param("id"));
+    if (!id.success) return context.json({ success: false, error: { code: "VALIDATION_ERROR", message: "ID pembayaran tidak valid." } }, 422);
+    const result = await database.transaction(async (tx) => {
+      const [ref] = await tx.select({
+        contractId: contracts.id,
+        contractStatus: contracts.status,
+        closureSource: contracts.closureSource,
+      }).from(payments)
+        .innerJoin(installmentSchedules, eq(installmentSchedules.id, payments.installmentScheduleId))
+        .innerJoin(contracts, eq(contracts.id, installmentSchedules.contractId))
+        .where(eq(payments.id, id.data)).limit(1);
+      if (!ref) return { kind: "missing" as const };
+      await tx.select({ id: contracts.id }).from(contracts).where(eq(contracts.id, ref.contractId)).for("update").limit(1);
+      if (ref.contractStatus === "PAID_OFF" && ref.closureSource === "TOP_UP") return { kind: "locked" as const };
+      const [payment] = await tx.select().from(payments).where(eq(payments.id, id.data)).for("update").limit(1);
+      if (!payment) return { kind: "missing" as const };
+      await tx.delete(payments).where(eq(payments.id, payment.id));
+      await refreshContractStatus(tx, ref.contractId);
+      return { kind: "deleted" as const };
+    });
+    if (result.kind === "missing") return context.json({ success: false, error: { code: "NOT_FOUND", message: "Pembayaran tidak ditemukan." } }, 404);
+    if (result.kind === "locked") return context.json({ success: false, error: { code: "CONTRACT_CLOSED", message: "Pembayaran pada Kontrak top-up yang sudah ditutup tidak dapat dihapus." } }, 409);
+    return context.json({ success: true, data: { id: id.data, deleted: true } });
   }),
 );
 
