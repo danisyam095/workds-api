@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { and, eq, exists, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { z } from "zod";
 import {
   applications,
