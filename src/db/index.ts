@@ -1,6 +1,5 @@
 import { Pool } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-serverless";
-import * as schema from "./schema";
 import type { Bindings } from "../env";
 
 /**
@@ -18,6 +17,6 @@ export function createDb(env: Bindings) {
     max: 1,
   });
 
-  const db = drizzle({ client: pool, schema });
+  const db = drizzle({ client: pool });
   return { db, pool };
 }
