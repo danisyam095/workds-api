@@ -126,7 +126,7 @@ function validationError(context: Parameters<typeof withOperator>[0], issues: un
   );
 }
 
-router.get("/", async (context) =>
+router.get("/prospects", async (context) =>
   withOperator(context, async (database) => {
     const parsed = listQuerySchema.safeParse(context.req.query());
     if (!parsed.success) return validationError(context, parsed.error.issues);
@@ -188,7 +188,7 @@ router.get("/", async (context) =>
   }),
 );
 
-router.post("/", async (context) =>
+router.post("/prospects", async (context) =>
   withOperator(context, async (database) => {
     let body: unknown;
     try {
@@ -235,7 +235,7 @@ router.post("/", async (context) =>
   }),
 );
 
-router.get("/:id", async (context) =>
+router.get("/prospects/:id", async (context) =>
   withOperator(context, async (database) => {
     const id = z.string().uuid().safeParse(context.req.param("id"));
     if (!id.success) return validationError(context, id.error.issues);
@@ -274,7 +274,7 @@ router.get("/:id", async (context) =>
   }),
 );
 
-router.patch("/:id", async (context) =>
+router.patch("/prospects/:id", async (context) =>
   withOperator(context, async (database) => {
     const id = z.string().uuid().safeParse(context.req.param("id"));
     if (!id.success) return validationError(context, id.error.issues);
@@ -354,7 +354,7 @@ const followUpSchema = z.object({
   notes: z.string().trim().max(2000).nullable().optional(),
 }).strict();
 
-router.post("/:id/follow-ups", async (context) =>
+router.post("/prospects/:id/follow-ups", async (context) =>
   withOperator(context, async (database) => {
     const id = z.string().uuid().safeParse(context.req.param("id"));
     if (!id.success) return validationError(context, id.error.issues);
