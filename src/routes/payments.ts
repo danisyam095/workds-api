@@ -287,7 +287,7 @@ router.patch("/payments/:id", async (context) =>
         ...parsed.data,
         updatedAt: new Date(),
       }).where(eq(payments.id, payment.id)).returning();
-      await refreshContractStatus(tx, ref.contractId);
+      await refreshContractStatus(tx as unknown as RequestDatabase, ref.contractId);
       return { kind: "updated" as const, payment: updated };
     });
     if (result.kind === "missing") return context.json({ success: false, error: { code: "NOT_FOUND", message: "Pembayaran tidak ditemukan." } }, 404);
