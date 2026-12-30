@@ -1,9 +1,10 @@
+import { createUuidV7 } from "../id";
 import { sql } from 'drizzle-orm';
 import { check, foreignKey, index, integer, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { DocumentStatusEnum } from './enums';
 
 export const documents = pgTable('documents', {
-	id: uuid('id').notNull().primaryKey(),
+	id: uuid('id').notNull().primaryKey().$defaultFn(createUuidV7),
 	objectKey: text('object_key').notNull().unique('documents_object_key_key'),
 	mimeType: text('mime_type'),
 	sizeBytes: integer('size_bytes'),
