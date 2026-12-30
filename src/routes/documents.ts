@@ -65,6 +65,7 @@ function dimensions(bytes: Uint8Array) {
     const size = new DataView(bytes.buffer, bytes.byteOffset + offset + 4, 4).getUint32(0, true);
     const p = offset + 8;
     if (size > bytes.length - p) return null;
+    if (kind === "EXIF") return null;
     if (kind === "VP8X" && size >= 10) return { width: 1 + bytes[p+4] + (bytes[p+5]<<8) + (bytes[p+6]<<16), height: 1 + bytes[p+7] + (bytes[p+8]<<8) + (bytes[p+9]<<16) };
     if (kind === "VP8L" && size >= 5 && bytes[p] === 0x2f) {
       const v = bytes[p+1] | (bytes[p+2]<<8) | (bytes[p+3]<<16) | (bytes[p+4]<<24);
