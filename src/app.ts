@@ -11,6 +11,8 @@ import applicationDecisionsRoutes from "./routes/application-decisions";
 import applicationsRoutes from "./routes/applications";
 import contractsRoutes from "./routes/contracts";
 import paymentsRoutes from "./routes/payments";
+import targetsCalendarRoutes from "./routes/targets-calendar";
+import reportsRoutes from "./routes/reports";
 import { cors } from "hono/cors";
 import type { Bindings } from "./env";
 
@@ -145,6 +147,8 @@ app.route("/api/v1", applicationsRoutes);
 app.route("/api/v1", applicationDecisionsRoutes);
 app.route("/api/v1", contractsRoutes);
 app.route("/api/v1", paymentsRoutes);
+app.route("/api/v1", targetsCalendarRoutes);
+app.route("/api/v1", reportsRoutes);
 
 app.notFound((context) =>
   context.json(
