@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { and, eq, gte, lte, sum } from "drizzle-orm";
+import { and, eq, gte, lte } from "drizzle-orm";
 import { z } from "zod";
 import {
   applicationDecisions,
