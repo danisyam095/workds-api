@@ -1,6 +1,6 @@
 import { createUuidV7 } from "../id";
 import { sql } from 'drizzle-orm';
-import { check, foreignKey, index, integer, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { check, foreignKey, index, integer, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { DocumentStatusEnum } from './enums';
 
 export const documents = pgTable('documents', {
