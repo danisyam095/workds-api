@@ -18,7 +18,7 @@ Client agent skills:
 - Android: skills/android/SKILL.md
 - Desktop: skills/desktop/SKILL.md
 
-Implemented endpoints include GET /, GET /health, GET /health/ready, GET /api/v1/me, and the Better Auth handler at /api/auth/*. Authentication still requires a configured Neon database, applied migrations, and initial operator provisioning. Business endpoints and document storage remain unimplemented.
+Implemented endpoints include GET /, GET /health, GET /health/ready, GET /api/v1/me, the prospect/follow-up routes, and the Better Auth handler at /api/auth/*. Authentication and prospect/follow-up routes require a configured Neon database, applied migrations, and initial operator provisioning. Other business modules and document storage remain unimplemented.
 
 ## Stack
 
