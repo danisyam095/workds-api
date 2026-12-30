@@ -12,6 +12,7 @@ import {
 } from "../db/schema";
 import type { Bindings } from "../env";
 import { withOperator } from "../http/with-operator";
+import { createUuidV7 } from "../db/id";
 
 const router = new Hono<{ Bindings: Bindings }>();
 const maxBigint = 9_223_372_036_854_775_807n;
@@ -314,7 +315,7 @@ router.post("/applications", async (context) =>
         const guarantorAddress = value.guarantor.address;
         const residence = value.residenceAddress;
         const currentEmployment = value.currentEmployment;
-        const applicationId = crypto.randomUUID();
+        const applicationId = createUuidV7();
         const adjustedMarketValue = calculateAdjustedMarketValue(
           value.marketPrice, value.vehicle.taxDueDate, value.applicationDate,
         );
