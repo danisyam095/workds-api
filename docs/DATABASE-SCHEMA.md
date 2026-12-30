@@ -33,7 +33,7 @@ The migrations include PostgreSQL trigger/function enforcement for:
 
 ## Migration state
 
-The Development Neon database `workds_api` has all three migrations applied. A live catalog check confirmed 22 public base tables, 17 non-internal triggers, and 3 rows in `drizzle.__drizzle_migrations`. This confirms schema creation only; no operational/customer records were seeded. Staging and Production migration state must be checked independently before use.
+Development, Staging, and Production Neon databases `workds_api` each have all three migrations applied. Live catalog checks on all three confirmed 22 public base tables, 17 non-internal triggers, 3 rows in `drizzle.__drizzle_migrations`, and 34 document requirement rows (11 required, 23 optional). No operational/customer records were imported. The baseline migration inserts only the approved static document slot configuration.
 
 ## IDs and money
 
@@ -54,6 +54,6 @@ The Worker uses Neon serverless WebSocket Pool with Drizzle. The pool is created
 3. Run `npm run db:migrate` only against the intended Neon branch.
 4. Verify expected tables, indexes, functions, triggers, and document requirement rows in PostgreSQL catalogs.
 5. Configure the Worker runtime with the intended pooled connection URL in `.dev.vars` or Cloudflare secrets.
-6. Do not migrate staging or production until development integration tests pass and a release is explicitly approved.
+6. Never point a migration command at the wrong environment; confirm the project, branch, and database before each run. Staging and Production currently have the same schema baseline but no operational data.
 
 The migration guard rejects Neon hostnames containing `-pooler` for migration commands. It does not print the connection string.
