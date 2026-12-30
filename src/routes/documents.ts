@@ -240,4 +240,36 @@ router.post("/documents/cleanup", async (c) => {
   } finally { await pool.end(); }
 });
 
+
+router.get("/documents/requirements", (c) => withOperator(c, async (db) => {
+  const parsed = z.object({ ownerType: z.enum(ownerTypes) }).safeParse(c.req.query());
+  if (!parsed.success) return fail(c, 422, "VALIDATION_ERROR", "ownerType tidak valid.");
+  const rows = await db.select().from(documentRequirements).where(eq(documentRequirements.ownerType, parsed.data.ownerType)).orderBy(documentRequirements.slotCode);
+  return c.json({ success: true, data: rows });
+}));
+
+router.get("/documents/owners/:ownerType/:ownerId", (c) => withOperator(c, async (db) => {
+  const parsed = z.object({ ownerType: z.enum(ownerTypes), ownerId: z.string().uuid() }).safeParse({
+    ownerType: c.req.param("ownerType"), ownerId: c.req.param("ownerId"),
+  });
+  if (!parsed.success) return fail(c, 422, "VALIDATION_ERROR", "Pemilik dokumen tidak valid.");
+  if (!(await ownerExists(db, parsed.data.ownerType, parsed.data.ownerId))) return fail(c, 404, "OWNER_NOT_FOUND", "Pemilik dokumen tidak ditemukan.");
+  const requirements = await db.select().from(documentRequirements).where(eq(documentRequirements.ownerType, parsed.data.ownerType)).orderBy(documentRequirements.slotCode);
+  const attachments = await db.select({
+    id: documents.id, status: documents.status, mimeType: documents.mimeType, sizeBytes: documents.sizeBytes,
+    sha256: documents.sha256, width: documents.width, height: documents.height,
+    requirementId: documentAttachments.requirementId, isActive: documentAttachments.isActive,
+    createdAt: documents.createdAt, uploadedAt: documents.uploadedAt,
+  }).from(documentAttachments).innerJoin(documents, eq(documents.id, documentAttachments.documentId))
+    .where(ownerFilter(parsed.data.ownerType, parsed.data.ownerId)).orderBy(documents.createdAt);
+  return c.json({ success: true, data: {
+    requirements: requirements.map((requirement) => ({
+      id: requirement.id, category: requirement.category, slotCode: requirement.slotCode,
+      isRequired: requirement.isRequired, minFiles: requirement.minFiles, maxFiles: requirement.maxFiles,
+      activeCount: attachments.filter((item) => item.requirementId === requirement.id && item.isActive && item.status === "ACTIVE").length,
+    })),
+    attachments,
+  } });
+}));
+
 export default router;
