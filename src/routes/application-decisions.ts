@@ -14,10 +14,11 @@ import type { Bindings } from "../env";
 import { withOperator } from "../http/with-operator";
 
 const router = new Hono<{ Bindings: Bindings }>();
+const maxPostgresBigint = 9_223_372_036_854_775_807n;
 const money = z.union([
-  z.string().regex(/^\\d+$/).transform((value) => BigInt(value)),
+  z.string().regex(/^[1-9]\\d{0,18}$/).transform((value) => BigInt(value)),
   z.number().int().positive().safe().transform((value) => BigInt(value)),
-]);
+]).refine((value) => value <= maxPostgresBigint, "Nominal melebihi batas bigint PostgreSQL.");
 const dateOnly = z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/).refine((value) => {
   const date = new Date(value + "T00:00:00.000Z");
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
