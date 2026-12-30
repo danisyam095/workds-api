@@ -17,7 +17,7 @@
     "db:check": "drizzle-kit check",
     "auth:bootstrap": "tsx scripts/bootstrap-operator.ts",
     "documents:seed-requirements": "tsx scripts/seed-document-requirements.ts",
-    "test": "tsx --test tests/**/*.test.ts"
+    "test": "tsx --test tests/*.test.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.2",
