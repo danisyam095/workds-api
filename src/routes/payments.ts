@@ -4,7 +4,7 @@ import { z } from "zod";
 import { contracts, installmentSchedules, payments } from "../db/schema";
 import type { Bindings } from "../env";
 import { createUuidV7 } from "../db/id";
-import { withOperator } from "../http/with-operator";
+import { withOperator, type RequestDatabase } from "../http/with-operator";
 
 const router = new Hono<{ Bindings: Bindings }>();
 const maxBigint = 9_223_372_036_854_775_807n;
@@ -232,7 +232,7 @@ const paymentUpdateSchema = z.object({
   notes: z.string().trim().max(1000).nullable().optional(),
 }).strict().refine((value) => Object.keys(value).length > 0);
 
-async function refreshContractStatus(transaction: Parameters<Parameters<ReturnType<typeof withOperator>>[1]>[0], contractId: string) {
+async function refreshContractStatus(transaction: RequestDatabase, contractId: string) {
   const [contract] = await transaction.select({ status: contracts.status, closureSource: contracts.closureSource })
     .from(contracts).where(eq(contracts.id, contractId)).for("update").limit(1);
   if (!contract || (contract.status === "PAID_OFF" && contract.closureSource === "TOP_UP")) return;
