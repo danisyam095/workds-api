@@ -2,11 +2,11 @@ import { AwsClient } from "aws4fetch";
 import { Hono } from "hono";
 import { and, eq, lt, isNull, or } from "drizzle-orm";
 import { z } from "zod";
-import { applications, applicationDecisions, documentAttachments, documentAuditEvents, documentRequirements, documents, followUps, partners, payments, prospects } from "../db/schema";
-import { createDb } from "../db";
-import { createUuidV7 } from "../db/id";
-import { withOperator, type RequestDatabase } from "../http/with-operator";
-import type { Bindings } from "../env";
+import { applications, applicationDecisions, documentAttachments, documentAuditEvents, documentRequirements, documents, followUps, partners, payments, prospects } from "../../db/schema";
+import { createDb } from "../../db";
+import { createUuidV7 } from "../../db/id";
+import { withOperator, type RequestDatabase } from "../../http/with-operator";
+import type { Bindings } from "../../env";
 
 const router = new Hono<{ Bindings: Bindings }>();
 const ownerTypes = ["PROJECTION", "FOLLOW_UP", "APPLICATION", "DECISION", "PAYMENT", "PARTNER"] as const;

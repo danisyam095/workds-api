@@ -1,9 +1,9 @@
 import { Hono } from "hono";
 import { count, desc, eq, ilike, or } from "drizzle-orm";
 import { z } from "zod";
-import { partners } from "../db/schema";
-import type { Bindings } from "../env";
-import { withOperator } from "../http/with-operator";
+import { partners } from "../../db/schema";
+import type { Bindings } from "../../env";
+import { withOperator } from "../../http/with-operator";
 
 const router=new Hono<{Bindings:Bindings}>();
 function normalizePhone(v:string){const s=v.replace(/[\s().-]/g,"");if(s==="")return "";if(s.startsWith("+62"))return s;if(s.startsWith("62"))return "+"+s;if(s.startsWith("0"))return "+62"+s.slice(1);if(s.startsWith("8"))return "+62"+s;return s}

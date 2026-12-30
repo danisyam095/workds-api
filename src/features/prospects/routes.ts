@@ -1,9 +1,9 @@
 import { Hono } from "hono";
 import { and, count, desc, eq, exists, ilike, or } from "drizzle-orm";
 import { z } from "zod";
-import { followUps, prospects } from "../db/schema";
-import type { Bindings } from "../env";
-import { withOperator } from "../http/with-operator";
+import { followUps, prospects } from "../../db/schema";
+import type { Bindings } from "../../env";
+import { withOperator } from "../../http/with-operator";
 
 const router = new Hono<{ Bindings: Bindings }>();
 

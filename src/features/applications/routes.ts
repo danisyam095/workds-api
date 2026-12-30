@@ -10,10 +10,10 @@ import {
   partners,
   prospects,
   vehicles,
-} from "../db/schema";
-import type { Bindings } from "../env";
-import { withOperator } from "../http/with-operator";
-import { createUuidV7 } from "../db/id";
+} from "../../db/schema";
+import type { Bindings } from "../../env";
+import { withOperator } from "../../http/with-operator";
+import { createUuidV7 } from "../../db/id";
 
 const router = new Hono<{ Bindings: Bindings }>();
 const maxBigint = 9_223_372_036_854_775_807n;

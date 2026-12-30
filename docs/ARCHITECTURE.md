@@ -1,28 +1,25 @@
 # Feature-Based Architecture
 
-Workds API follows a Feature-Based Modular Monolith. All business capabilities are deployed together as one Cloudflare Worker and share one PostgreSQL database.
+Workds API uses a Feature-Based Modular Monolith. Business capabilities are grouped by domain under `src/features`, deployed together as one Cloudflare Worker, and share one PostgreSQL database.
 
-## Current composition
-
-`src/features/index.ts` is the feature composition registry. It exposes the feature routers consumed by `src/app.ts`. This centralizes route composition while preserving endpoint paths and existing implementation behavior.
-
-## Target module layout
+## Source layout
 
 ```text
 src/
 ├── features/
-│   ├── prospects/
-│   ├── applications/
-│   ├── decisions/
-│   ├── members/
-│   ├── guarantors/
-│   ├── partners/
-│   ├── vehicles/
-│   ├── contracts/
-│   ├── payments/
-│   ├── documents/
-│   ├── targets/
-│   └── reports/
+│   ├── prospects/routes.ts
+│   ├── applications/routes.ts
+│   ├── decisions/routes.ts
+│   ├── members/routes.ts
+│   ├── guarantors/routes.ts
+│   ├── partners/routes.ts
+│   ├── vehicles/routes.ts
+│   ├── contracts/routes.ts
+│   ├── payments/routes.ts
+│   ├── documents/routes.ts
+│   ├── targets/routes.ts
+│   ├── reports/routes.ts
+│   └── index.ts
 ├── auth/                 # Better Auth integration
 ├── db/                   # Drizzle client, schema, migrations
 ├── http/                 # Cross-cutting HTTP middleware
@@ -31,19 +28,15 @@ src/
 └── index.ts              # Cloudflare Worker entry point
 ```
 
-## Module responsibilities
+## Module boundaries
 
-- Each feature owns its route handlers, request validation, application orchestration, and feature-specific types.
-- Feature services contain business rules and transaction orchestration; repositories encapsulate reusable persistence queries where that separation adds value.
-- Shared schema and migrations remain in `src/db` as the single source of truth for relational constraints.
+- Each feature owns its route handlers and feature-specific validation and orchestration.
+- Feature-specific business logic can be extracted into `service.ts`; reusable persistence operations into `repository.ts`; request schemas into `validation.ts` as modules grow.
+- Shared relational schema and migrations remain in `src/db` as the single source of truth for constraints and transaction boundaries.
 - Authentication, database lifecycle, Worker bindings, and operator middleware remain cross-cutting infrastructure.
-- Feature modules must not change public API contracts or bypass existing transaction and lifecycle invariants.
+- `src/features/index.ts` is the composition registry. `src/app.ts` mounts feature routers and owns global middleware only.
+- Feature modules must preserve public API contracts and must not bypass transaction and lifecycle invariants.
 
-## Refactoring sequence
+## Refactor scope
 
-1. Centralize feature-router composition (current step).
-2. Move each route implementation into its matching `src/features/<feature>/` folder and update imports.
-3. Extract services and repositories only where there are meaningful boundaries.
-4. Add unit and integration tests around business invariants before changing internal behavior.
-
-This is a structural refactor. It does not require database migrations, data movement, endpoint renaming, or a microservices split.
+All existing business route implementations have been moved from `src/routes` into their corresponding feature folders. Route paths, request/response contracts, schema, migrations, and business rules are unchanged. This is a structural refactor; it does not require data movement or microservices.

@@ -9,9 +9,9 @@ import {
   documentRequirements,
   documents,
   prospects,
-} from "../db/schema";
-import type { Bindings } from "../env";
-import { withOperator } from "../http/with-operator";
+} from "../../db/schema";
+import type { Bindings } from "../../env";
+import { withOperator } from "../../http/with-operator";
 
 const router = new Hono<{ Bindings: Bindings }>();
 const maxPostgresBigint = 9_223_372_036_854_775_807n;

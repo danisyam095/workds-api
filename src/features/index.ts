@@ -1,13 +1,12 @@
-// Feature composition registry. Implementations are migrated into individual feature folders incrementally.
-export { default as prospectsRoutes } from "../routes/prospects";
-export { default as membersRoutes } from "../routes/members";
-export { default as guarantorsRoutes } from "../routes/guarantors";
-export { default as partnersRoutes } from "../routes/partners";
-export { default as vehiclesRoutes } from "../routes/vehicles";
-export { default as applicationDecisionsRoutes } from "../routes/application-decisions";
-export { default as applicationsRoutes } from "../routes/applications";
-export { default as contractsRoutes } from "../routes/contracts";
-export { default as paymentsRoutes } from "../routes/payments";
-export { default as targetsCalendarRoutes } from "../routes/targets-calendar";
-export { default as reportsRoutes } from "../routes/reports";
-export { default as documentsRoutes } from "../routes/documents";
+export { default as prospectsRoutes } from "./prospects/routes";
+export { default as membersRoutes } from "./members/routes";
+export { default as guarantorsRoutes } from "./guarantors/routes";
+export { default as partnersRoutes } from "./partners/routes";
+export { default as vehiclesRoutes } from "./vehicles/routes";
+export { default as applicationDecisionsRoutes } from "./decisions/routes";
+export { default as applicationsRoutes } from "./applications/routes";
+export { default as contractsRoutes } from "./contracts/routes";
+export { default as paymentsRoutes } from "./payments/routes";
+export { default as targetsCalendarRoutes } from "./targets/routes";
+export { default as reportsRoutes } from "./reports/routes";
+export { default as documentsRoutes } from "./documents/routes";
