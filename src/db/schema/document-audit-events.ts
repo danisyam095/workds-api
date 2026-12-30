@@ -1,10 +1,11 @@
+import { createUuidV7 } from "../id";
 import { sql } from 'drizzle-orm';
 import { check, foreignKey, index, integer, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { documents } from './documents';
 import { users } from './users';
 
 export const documentAuditEvents = pgTable('document_audit_events', {
-	id: uuid('id').notNull().primaryKey(),
+	id: uuid('id').notNull().primaryKey().$defaultFn(createUuidV7),
 	documentId: uuid('document_id').notNull(),
 	eventType: text('event_type').notNull(),
 	occurredAt: timestamp('occurred_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
