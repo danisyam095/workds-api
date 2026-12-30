@@ -2,6 +2,14 @@
 
 All endpoints require a valid Better Auth operator session. The API is mounted under `/api/v1`.
 
+## GET /api/v1/applications
+
+Returns a paginated list of applications with decision and contract summary. Query parameters: `page` (default 1) and `pageSize` (20, 50, or 100).
+
+## GET /api/v1/applications/:id
+
+Returns the complete immutable application snapshot, decision (if recorded), and contract (if recorded).
+
 ## POST /api/v1/applications
 
 Submits an official application from a prospect in `READY_FOR_APPLICATION` state. A prospect can have only one application.
