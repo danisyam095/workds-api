@@ -14,7 +14,6 @@ import type { Bindings } from "../env";
 import { withOperator } from "../http/with-operator";
 
 const router = new Hono<{ Bindings: Bindings }>();
-const outcomes = ["APPROVED", "APPROVED_WITH_CHANGES", "REJECTED", "CANCELED"] as const;
 const money = z.union([
   z.string().regex(/^\\d+$/).transform((value) => BigInt(value)),
   z.number().int().positive().safe().transform((value) => BigInt(value)),
@@ -68,7 +67,7 @@ async function findMissingRequiredSlots(database: Parameters<Parameters<typeof w
   const requirements = await database
     .select({ id: documentRequirements.id, slotCode: documentRequirements.slotCode, minFiles: documentRequirements.minFiles })
     .from(documentRequirements)
-    .where(and(eq(documentRequirements.ownerType, "APPLICATION"),));
+    .where(eq(documentRequirements.ownerType, "APPLICATION"));
   const required = requirements.filter((item) => item.minFiles > 0);
   if (required.length === 0) return [];
 
