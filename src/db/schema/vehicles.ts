@@ -1,8 +1,9 @@
+import { createUuidV7 } from "../id";
 import { sql } from 'drizzle-orm';
 import { check, date, integer, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 
 export const vehicles = pgTable('vehicles', {
-	id: uuid('id').notNull().primaryKey(),
+	id: uuid('id').notNull().primaryKey().$defaultFn(createUuidV7),
 	make: text('make').notNull(),
 	model: text('model').notNull(),
 	year: integer('year').notNull(),
