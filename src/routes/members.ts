@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { and, count, desc, eq, ilike, or } from "drizzle-orm";
 import { z } from "zod";
-import { GenderEnum, MaritalStatusEnum, ReligionEnum, members } from "../db/schema";
+import { members } from "../db/schema";
 import type { Bindings } from "../env";
 import { withOperator } from "../http/with-operator";
 
@@ -39,12 +39,11 @@ function normalizePhone(value: string) {
   if(s.startsWith("8")) return "+62"+s;
   return s;
 }
-function dateOnly(value: string, ctx: z.RefinementCtx) {
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(value) || new Date(value+"T00:00:00Z").toISOString?.().slice(0,10)!==value) {
-    ctx.addIssue({code:"custom",message:"Tanggal harus menggunakan YYYY-MM-DD yang valid."});
-  }
-  return value;
-}
+const dateOnly = z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/).refine(value => {
+  const date = new Date(value + "T00:00:00Z");
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+});
+
 function serialize(row: typeof members.$inferSelect) {
   return {...row,dateOfBirth:row.dateOfBirth.toISOString().slice(0,10),createdAt:row.createdAt.toISOString(),updatedAt:row.updatedAt.toISOString()};
 }
