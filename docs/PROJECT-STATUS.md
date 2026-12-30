@@ -28,7 +28,8 @@ The API is designed for Web, Android, and Desktop with one shared account system
 | GET | / | Basic service status |
 | GET | /health | Liveness response |
 | GET | /health/ready | Neon database readiness probe |
-| GET, POST | /api/auth/* | Better Auth handler (requires configured database and secrets) |\n| GET | /api/v1/me | Current authenticated operator and session (requires valid session) |
+| GET, POST | /api/auth/* | Better Auth handler (requires configured database and secrets) |
+| GET | /api/v1/me | Current authenticated operator and session (requires valid session) |
 
 /health is a liveness check. /health/ready checks the Neon connection and returns HTTP 503 when the database is unavailable or not configured.
 
