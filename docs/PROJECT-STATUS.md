@@ -8,12 +8,12 @@ workds-api is a new REST API backend for Workds, separate from the existing mark
 
 | Concern | Selected technology | Status |
 |---|---|---|
-| Runtime | Cloudflare Workers | Scaffold configured; deployment not verified |
+| Runtime | Cloudflare Workers | Scaffold and deployment workflow configured; no Worker deployed |
 | HTTP framework | Hono | Implemented |
 | Language | TypeScript | Configured |
-| Database | Neon PostgreSQL | Serverless driver scaffolded; no database URL configured |
-| ORM and migrations | Drizzle ORM | 22-table schema and three schema-only migration steps added; not applied to Neon |
-| Authentication | Better Auth | Handler and single-operator configuration added; not operational until database and bootstrap setup |
+| Database | Neon PostgreSQL | Three environment projects created; Development schema migrated |
+| ORM and migrations | Drizzle ORM | 22-table schema and three migrations applied to Development |
+| Authentication | Better Auth | Handler and single-operator configuration implemented; bootstrap and end-to-end verification pending |
 | Transactional email | Resend | Selected; not integrated |
 | Object storage | Cloudflare R2 | Planned; not configured |
 
@@ -48,11 +48,11 @@ The API is designed for Web, Android, and Desktop with one shared account system
 
 ## Database schema and migrations
 
-Drizzle schema modules define 22 tables. Three migration steps provide the baseline schema, database functions/triggers, and static document slot configuration. They contain no operational/customer data. Migrations have not been applied because no Neon database credentials have been provided.
+Drizzle schema modules define 22 tables. All three schema-only migrations are applied to the Development Neon database. A live catalog query confirmed 22 public base tables, 17 non-internal triggers, and 3 applied migration records. No operational/customer data was imported. Staging and Production remain separate and have not been migrated.
 
 ## Authentication
 
-Better Auth is configured for email/password sign-in with public signup disabled, seven-day sessions, database-backed rate limiting, UUIDv7 text IDs, and bearer token support for native clients. The initial operator bootstrap, database migration execution, and end-to-end auth tests remain pending.
+Better Auth is configured for email/password sign-in with public signup disabled, seven-day sessions, database-backed rate limiting, UUIDv7 text IDs, and bearer token support for native clients. The initial operator bootstrap and end-to-end auth tests remain pending. Worker runtime secrets are not yet configured and no Worker deployment has been verified.
 
 ## Planned business API areas
 
