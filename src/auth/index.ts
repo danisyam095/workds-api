@@ -111,5 +111,5 @@ export function createAuth(env: Bindings) {
     plugins: [bearer()],
   });
 
-  return { auth, pool };
+  return { auth, db, pool };
 }
