@@ -8,6 +8,7 @@ import {
   holidays,
   installmentSchedules,
   members,
+  monthlyTargets,
   payments,
 } from "../db/schema";
 import type { Bindings } from "../env";
@@ -39,9 +40,6 @@ function dateRangeActual(rows: Array<{ bookingDate: Date; amount: bigint }>, fro
   return rows.reduce((total, row) =>
     row.bookingDate >= from && row.bookingDate <= to ? total + row.amount : total, 0n);
 }
-function isDateBetween(date: Date, from: Date, to: Date) {
-  return date >= from && date <= to;
-}
 
 router.get("/reports/performance", async (context) =>
   withOperator(context, async (database) => {
@@ -68,10 +66,10 @@ router.get("/reports/performance", async (context) =>
         .where(lte(contracts.bookingDate, asOf)),
       database.select({ date: holidays.date }).from(holidays)
         .where(and(gte(holidays.date, yearStart), lte(holidays.date, asOf))),
-      database.select().from((await import("../db/schema")).monthlyTargets)
+      database.select().from(monthlyTargets)
         .where(and(
-          eq((await import("../db/schema")).monthlyTargets.year, year),
-          eq((await import("../db/schema")).monthlyTargets.month, month + 1),
+          eq(monthlyTargets.year, year),
+          eq(monthlyTargets.month, month + 1),
         )).limit(1),
     ]);
     const facts = contractsRows.filter((row): row is { bookingDate: Date; amount: bigint } => row.amount !== null);
