@@ -15,7 +15,7 @@ workds-api is a new REST API backend for Workds, separate from the existing mark
 | ORM and migrations | Drizzle ORM | 22-table schema and three migrations applied to Development |
 | Authentication | Better Auth | Handler and single-operator configuration implemented; bootstrap and end-to-end verification pending |
 | Transactional email | Resend | Selected; not integrated |
-| Object storage | Cloudflare R2 | Planned; not configured |
+| Object storage | Cloudflare R2 | Three private environment buckets created; Worker bindings and CORS configured; access-key secrets and end-to-end verification pending |
 
 ## Clients
 
@@ -41,6 +41,21 @@ The API is designed for Web, Android, and Desktop with one shared account system
 | GET | /api/v1/applications/:id/decision | Read an application decision |
 | PUT | /api/v1/applications/:id/decision | Create or update an application decision before contract lock |
 | POST | /api/v1/applications/:id/contract | Record a manually confirmed contract and create its installment schedules atomically |
+| POST | /api/v1/installments/:id/payments | Record partial payment and recalculate contract payoff |
+| PATCH, DELETE | /api/v1/payments/:id | Correct or delete payment and recalculate contract status |
+| GET | /api/v1/contracts/:id/payments | Read installment and payment history |
+| GET, PUT | /api/v1/targets/monthly | Read or set monthly target |
+| GET, POST | /api/v1/holidays | Read or add manual holidays |
+| DELETE | /api/v1/holidays/:id | Remove manual holiday |
+| GET | /api/v1/reports/performance | DTD/MTD/YTD booking and HKE target report |
+| GET | /api/v1/reports/ro/:memberId | RO history facts |
+| GET | /api/v1/reports/booking-quality/:contractId | First-three-installment facts |
+| POST | /api/v1/documents/uploads | Create pending document and presigned R2 upload URL |
+| POST | /api/v1/documents/:id/complete | Verify uploaded object and activate attachment |
+| GET | /api/v1/documents/:id/download | Issue authorized presigned download URL |
+| DELETE | /api/v1/documents/:id | Soft-delete document with 30-day retention |
+| POST | /api/v1/documents/:id/restore | Restore a document within retention |
+| POST | /api/v1/documents/cleanup | Secret-protected cleanup and reconciliation batch |
 | GET, PATCH | /api/v1/vehicles/:id | Read and update vehicle |
 | GET | /api/v1/prospects | List prospects (requires valid session) |
 | POST | /api/v1/prospects | Create prospect (requires valid session) |
@@ -68,7 +83,7 @@ Better Auth is configured for email/password sign-in with public signup disabled
 - Document management.
 - Targets, calendar, and reporting.
 
-The following master-data routes are implemented: members, guarantors, partners, and vehicles (list/create/detail/update). Application submission, decision read/write, and manual contract recording endpoints are implemented. Contract recording creates all installment schedules atomically and enforces the active-contract/top-up rule. Submission upserts member, guarantor, and vehicle masters, creates immutable typed snapshots, calculates HAP, checks vehicle contract history, and transitions the prospect atomically. Decision writes enforce required application document slots and final/contract locking. Payments, document management, targets, calendar, and reporting remain planned.
+The following master-data routes are implemented: members, guarantors, partners, and vehicles (list/create/detail/update). Application submission, decision read/write, manual contract recording, partial payment record/correction/deletion, monthly targets, manual holidays, performance/RO/Booking Quality reports, and private R2 document lifecycle routes are implemented in source. Payment changes lock the contract and schedule and recalculate payoff status; top-up-closed contracts remain final. R2 presigned URL credentials and cleanup secrets are not configured yet; document requirement seed must be run on each environment after migration. WebP validation currently checks container/chunk structure, dimensions, size and SHA-256, but does not perform full codec decode. No route has been verified end-to-end against a deployed Worker.
 
 ## Business constraints
 
