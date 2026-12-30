@@ -7,6 +7,7 @@ import membersRoutes from "./routes/members";
 import guarantorsRoutes from "./routes/guarantors";
 import partnersRoutes from "./routes/partners";
 import vehiclesRoutes from "./routes/vehicles";
+import applicationDecisionsRoutes from "./routes/application-decisions";
 import { cors } from "hono/cors";
 import type { Bindings } from "./env";
 
@@ -137,6 +138,7 @@ app.route("/api/v1", membersRoutes);
 app.route("/api/v1", guarantorsRoutes);
 app.route("/api/v1", partnersRoutes);
 app.route("/api/v1", vehiclesRoutes);
+app.route("/api/v1", applicationDecisionsRoutes);
 
 app.notFound((context) =>
   context.json(
