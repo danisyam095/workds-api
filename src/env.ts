@@ -8,6 +8,7 @@ export type Bindings = {
   FILES?: {
     get(key: string): Promise<{ arrayBuffer(): Promise<ArrayBuffer> } | null>;
     delete(key: string): Promise<void>;
+    head(key: string): Promise<unknown | null>;
   };
   R2_ACCOUNT_ID?: string;
   R2_BUCKET_NAME?: string;
