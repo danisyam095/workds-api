@@ -30,6 +30,11 @@ The API is designed for Web, Android, and Desktop with one shared account system
 | GET | /health/ready | Neon database readiness probe |
 | GET, POST | /api/auth/* | Better Auth handler (requires configured database and secrets) |
 | GET | /api/v1/me | Current authenticated operator and session (requires valid session) |
+| GET | /api/v1/prospects | List prospects (requires valid session) |
+| POST | /api/v1/prospects | Create prospect (requires valid session) |
+| GET | /api/v1/prospects/:id | Prospect detail and follow-up timeline |
+| PATCH | /api/v1/prospects/:id | Update editable prospect fields |
+| POST | /api/v1/prospects/:id/follow-ups | Append follow-up and transition prospect status atomically |
 
 /health is a liveness check. /health/ready checks the Neon connection and returns HTTP 503 when the database is unavailable or not configured.
 
