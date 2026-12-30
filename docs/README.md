@@ -6,6 +6,7 @@ This documentation describes the current backend foundation and the intended cli
 
 1. [Project status](./PROJECT-STATUS.md) — what exists versus what is planned.
 2. [Database schema](./DATABASE-SCHEMA.md) — table inventory, types, and migration caveats.
+3. [Prospect and Follow-up API](./API-PROSPECTS.md) — implemented prospect and follow-up endpoints.
 3. [API conventions](./API-CONVENTIONS.md) — URL, request, response, and error conventions.
 4. [Authentication](./AUTHENTICATION.md) — shared identity and platform-specific session transport.
 5. [Client integration](./CLIENT-INTEGRATION.md) — platform requirements for Web, Android, and Desktop.
