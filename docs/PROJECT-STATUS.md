@@ -42,6 +42,8 @@ The API is designed for Web, Android, and Desktop with one shared account system
 | GET | /api/v1/applications/:id | Read immutable application snapshot and related decision/contract |
 | GET | /api/v1/applications/:id/decision | Read an application decision |
 | PUT | /api/v1/applications/:id/decision | Create or update an application decision before contract lock |
+| GET | /api/v1/contracts | List contracts with status and member/vehicle summary |
+| GET | /api/v1/contracts/:id | Read contract details and installment balances |
 | POST | /api/v1/applications/:id/contract | Record a manually confirmed contract and create its installment schedules atomically |
 | POST | /api/v1/installments/:id/payments | Record partial payment and recalculate contract payoff |
 | PATCH, DELETE | /api/v1/payments/:id | Correct or delete payment and recalculate contract status |
