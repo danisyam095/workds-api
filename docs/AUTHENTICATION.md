@@ -54,3 +54,8 @@ Keep both exact allowlists; do not use wildcard origins with credentialed browse
 Better Auth owns the routes under /api/auth/*. Client integrations should use Better Auth's supported client APIs rather than manually constructing sign-in payloads.
 
 Business API endpoints under /api/v1/* must validate the current session server-side. Do not trust client-provided user IDs.
+
+
+## Current-session endpoint
+
+GET /api/v1/me validates the current Better Auth session using the request cookie or Bearer token and returns the current user identity plus session expiry. It returns HTTP 401 when no valid session is present. This endpoint is intended for clients to restore/check their signed-in state; it is not a user-directory or account-management endpoint.
