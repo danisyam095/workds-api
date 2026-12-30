@@ -128,7 +128,7 @@ app.get("/health", (context) =>
   }),
 );
 
-app.route("/api/v1/prospects", prospectsRoutes);
+app.route("/api/v1", prospectsRoutes);
 
 app.notFound((context) =>
   context.json(
