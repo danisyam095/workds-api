@@ -1,0 +1,30 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "workds-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-12-01",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true
+  },
+  "env": {
+    "development": {
+      "name": "workds-api-dev",
+      "workers_dev": true,
+      "vars": {
+        "ENVIRONMENT": "development"
+      }
+    },
+    "staging": {
+      "name": "workds-api-staging",
+      "workers_dev": true,
+      "vars": {
+        "ENVIRONMENT": "staging"
+      }
+    }
+  },
+  "vars": {
+    "ENVIRONMENT": "production",
+    "CORS_ORIGINS": ""
+  }
+}
