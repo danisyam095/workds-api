@@ -11,6 +11,6 @@ export default {
       method: "POST",
       headers: { authorization: "Bearer " + (env.DOCUMENT_CLEANUP_SECRET ?? "") },
     });
-    context.waitUntil(app.fetch(request, env, context as never));
+    context.waitUntil(Promise.resolve(app.fetch(request, env, context as never)));
   },
 };
