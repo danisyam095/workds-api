@@ -4,21 +4,21 @@ REST API for the Workds application, designed for Web, Android, and Desktop clie
 
 ## Documentation
 
-Start with the documentation index in docs/README.md.
+Start with docs/README.md.
 
 - Project status: docs/PROJECT-STATUS.md
 - Database schema: docs/DATABASE-SCHEMA.md
-- REST API conventions: docs/API-CONVENTIONS.md
-- Authentication contract: docs/AUTHENTICATION.md
-- Cross-platform client integration: docs/CLIENT-INTEGRATION.md
-- Development and deployment: docs/DEVELOPMENT.md
+- API conventions: docs/API-CONVENTIONS.md
+- Authentication: docs/AUTHENTICATION.md
+- Client integration: docs/CLIENT-INTEGRATION.md
+- Development: docs/DEVELOPMENT.md
 
 Client agent skills:
 - Web: skills/web/SKILL.md
 - Android: skills/android/SKILL.md
 - Desktop: skills/desktop/SKILL.md
 
-Implemented endpoints are GET /, GET /health, and GET /health/ready. Neon/Drizzle runtime and schema definitions are present, but no Neon database is configured and no migration has been applied. Authentication, business endpoints, and document storage remain unimplemented.
+Implemented endpoints include GET /, GET /health, GET /health/ready, and the Better Auth handler at /api/auth/*. Authentication still requires a configured Neon database, applied migrations, and initial operator provisioning. Business endpoints and document storage remain unimplemented.
 
 ## Stack
 
@@ -27,7 +27,7 @@ Implemented endpoints are GET /, GET /health, and GET /health/ready. Neon/Drizzl
 - TypeScript
 - Neon PostgreSQL
 - Drizzle ORM
-- Better Auth (next integration phase)
+- Better Auth
 - Resend transactional email (planned)
 
 ## Environments
@@ -65,15 +65,10 @@ Drizzle Kit reads DATABASE_URL from a local, untracked .env file. Verify the tar
 
 ## Deployment
 
-Authenticate Wrangler with the Cloudflare account:
+Authenticate Wrangler with Cloudflare, configure secrets and exact origins for each environment, then deploy:
 
 ```bash
 npx wrangler login
-```
-
-Deploy to the selected environment:
-
-```bash
 npm run deploy:dev
 npm run deploy:staging
 npm run deploy:production
