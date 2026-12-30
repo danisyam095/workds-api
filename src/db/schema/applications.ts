@@ -1,3 +1,4 @@
+import { createUuidV7 } from "../id";
 import { sql } from 'drizzle-orm';
 import { bigint, check, date, foreignKey, index, integer, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import {
@@ -17,7 +18,7 @@ import { vehicles } from './vehicles';
 import { partners } from './partners';
 
 export const applications = pgTable('applications', {
-	id: uuid('id').notNull().primaryKey(),
+	id: uuid('id').notNull().primaryKey().$defaultFn(createUuidV7),
 	prospectId: uuid('prospect_id').notNull().unique('applications_prospect_id_key'),
 	memberId: uuid('member_id').notNull(),
 	guarantorId: uuid('guarantor_id').notNull(),
@@ -39,18 +40,18 @@ export const applications = pgTable('applications', {
 	housingStatus: HousingStatusEnum('housing_status').notNull(),
 	residenceDuration: text('residence_duration'),
 	guarantorRelationship: GuarantorRelationshipEnum('guarantor_relationship').notNull(),
-	marketPrice: bigint('market_price', { mode: 'number' }).notNull(),
-	adjustedMarketValue: bigint('adjusted_market_value', { mode: 'number' }).notNull(),
-	requestedLoanAmount: bigint('requested_loan_amount', { mode: 'number' }).notNull(),
+	marketPrice: bigint('market_price', { mode: 'bigint' }).notNull(),
+	adjustedMarketValue: bigint('adjusted_market_value', { mode: 'bigint' }).notNull(),
+	requestedLoanAmount: bigint('requested_loan_amount', { mode: 'bigint' }).notNull(),
 	requestedTenorMonths: integer('requested_tenor_months').notNull(),
-	requestedMonthlyInstallmentAmount: bigint('requested_monthly_installment_amount', { mode: 'number' }).notNull(),
+	requestedMonthlyInstallmentAmount: bigint('requested_monthly_installment_amount', { mode: 'bigint' }).notNull(),
 	loanPurpose: text('loan_purpose').notNull(),
 	surveyNotes: text('survey_notes').notNull(),
 	currentOccupation: text('current_occupation').notNull(),
 	incomeType: IncomeTypeEnum('income_type').notNull(),
 	workplaceName: text('workplace_name').notNull(),
 	workplaceAddress: text('workplace_address'),
-	monthlyIncomeAmount: bigint('monthly_income_amount', { mode: 'number' }).notNull(),
+	monthlyIncomeAmount: bigint('monthly_income_amount', { mode: 'bigint' }).notNull(),
 	employmentDuration: text('employment_duration'),
 	memberSnapshotNationalId: text('member_snapshot_national_id').notNull(),
 	memberSnapshotName: text('member_snapshot_name').notNull(),
