@@ -253,6 +253,7 @@ router.post("/documents/cleanup", async (c) => {
       .where(and(eq(documents.status, "PENDING_UPLOAD"), lt(documents.createdAt, new Date(now.getTime()-86_400_000)))).limit(25);
     for (const row of stale) {
       await c.env.FILES.delete(row.key);
+      if (await c.env.FILES.head(row.key)) throw new Error("DOCUMENT_OBJECT_STILL_EXISTS");
       await db.update(documents).set({ status: "FAILED", purgedAt: now }).where(eq(documents.id, row.id));
       await db.insert(documentAuditEvents).values({ id: createUuidV7(), documentId: row.id, eventType: "UPLOAD_EXPIRED", slotCode: row.slotCode });
       await db.insert(documentAuditEvents).values({ id: createUuidV7(), documentId: row.id, eventType: "OBJECT_PURGED", slotCode: row.slotCode });
@@ -264,6 +265,7 @@ router.post("/documents/cleanup", async (c) => {
     for (const row of expired) {
       await db.update(documents).set({ status: "PURGE_PENDING" }).where(eq(documents.id, row.id));
       await c.env.FILES.delete(row.key);
+      if (await c.env.FILES.head(row.key)) throw new Error("DOCUMENT_OBJECT_STILL_EXISTS");
       await db.update(documents).set({ status: "PURGED", purgedAt: now }).where(eq(documents.id, row.id));
       await db.insert(documentAuditEvents).values({ id: createUuidV7(), documentId: row.id, eventType: "OBJECT_PURGED", slotCode: row.slotCode });
     }
@@ -273,6 +275,7 @@ router.post("/documents/cleanup", async (c) => {
       .where(and(or(eq(documents.status,"FAILED"),eq(documents.status,"PURGE_PENDING")),isNull(documents.purgedAt))).limit(Math.max(0,25-stale.length-expired.length));
     for (const row of failed) {
       await c.env.FILES.delete(row.key);
+      if (await c.env.FILES.head(row.key)) throw new Error("DOCUMENT_OBJECT_STILL_EXISTS");
       await db.update(documents).set({ ...(row.status === "PURGE_PENDING" ? { status: "PURGED" as const } : {}), purgedAt: now }).where(eq(documents.id,row.id));
     }
     return c.json({ success: true, data: { staleUploads: stale.length, expiredPurges: expired.length, failedReconciled: failed.length } });
