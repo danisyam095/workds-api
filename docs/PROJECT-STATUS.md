@@ -2,7 +2,7 @@
 
 ## Purpose
 
-workds-api is a new REST API backend for Workds. It is separate from the existing marketing-assistant repository. The existing repository and its operational data must remain unchanged.
+workds-api is a new REST API backend for Workds, separate from the existing marketing-assistant repository. The old repository and its operational data remain unchanged.
 
 ## Target stack
 
@@ -12,14 +12,14 @@ workds-api is a new REST API backend for Workds. It is separate from the existin
 | HTTP framework | Hono | Implemented |
 | Language | TypeScript | Configured |
 | Database | Neon PostgreSQL | Serverless driver scaffolded; no database URL configured |
-| ORM and migrations | Drizzle ORM | Runtime and 22-table schema definitions added; initial migration not yet generated/applied |
-| Authentication | Better Auth | Planned; not integrated |
+| ORM and migrations | Drizzle ORM | 22-table schema definitions added; initial migration not yet generated/applied |
+| Authentication | Better Auth | Handler and single-operator configuration added; not operational until database and bootstrap setup |
 | Transactional email | Resend | Selected; not integrated |
 | Object storage | Cloudflare R2 | Planned; not configured |
 
 ## Clients
 
-The API is designed for three clients sharing one account system: Web, Android, and Desktop. Clients must use the same server-side identity and business rules and must not access the database directly.
+The API is designed for Web, Android, and Desktop with one shared account system. Clients must use the same server-side identity and business rules and must not access the database directly.
 
 ## Current implemented endpoints
 
@@ -28,19 +28,22 @@ The API is designed for three clients sharing one account system: Web, Android, 
 | GET | / | Basic service status |
 | GET | /health | Liveness response |
 | GET | /health/ready | Neon database readiness probe |
+| GET, POST | /api/auth/* | Better Auth handler (requires configured database and secrets) |
 
 /health is a liveness check. /health/ready checks the Neon connection and returns HTTP 503 when the database is unavailable or not configured.
 
 ## Database schema
 
-Drizzle schema modules define the 22 planned tables: five authentication tables, two prospecting tables, four master-data tables, two application tables, three financing tables, two target/calendar tables, and four document-management tables.
+Drizzle schema modules define 22 planned tables: five authentication tables, two prospecting tables, four master-data tables, two application tables, three financing tables, two target/calendar tables, and four document-management tables.
 
-The schema is not yet an applied database migration. Some cross-row and lifecycle rules require PostgreSQL triggers/functions in addition to the Drizzle table declarations. See Database Schema.
+The schema is not yet an applied database migration. Some cross-row and lifecycle rules require PostgreSQL triggers/functions in addition to the Drizzle table declarations. See DATABASE-SCHEMA.md.
+
+## Authentication
+
+Better Auth is configured for email/password sign-in with public signup disabled, seven-day sessions, database-backed rate limiting, UUIDv7 text IDs, and bearer token support for native clients. The initial operator bootstrap, database migrations, and end-to-end auth tests remain pending.
 
 ## Planned API areas
 
-- Authentication under /api/auth/*.
-- Versioned application API under /api/v1/*.
 - Current account and session management.
 - Prospect and follow-up management.
 - Member, guarantor, partner, and vehicle master data.
@@ -49,7 +52,7 @@ The schema is not yet an applied database migration. Some cross-row and lifecycl
 - Document management.
 - Targets, calendar, and reporting.
 
-These are planned areas, not implemented routes.
+These business routes are planned, not implemented.
 
 ## Business constraints
 
