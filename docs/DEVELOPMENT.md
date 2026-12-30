@@ -33,6 +33,7 @@ The local Worker is available at http://localhost:8787. Check GET /health and GE
 | npm run db:generate | Generate schema migration |
 | npm run db:migrate | Apply migrations (direct DATABASE_URL required) |
 | npm run db:studio | Open Drizzle Studio |
+| npm run auth:bootstrap | Provision the first operator account (one time) |
 | npm run deploy:dev | Deploy development Worker |
 | npm run deploy:staging | Deploy staging Worker |
 | npm run deploy:production | Deploy production Worker |
@@ -56,7 +57,7 @@ Local runtime values in .dev.vars:
 - BETTER_AUTH_SECRET (minimum 32 characters)
 - AUTH_TRUSTED_ORIGINS (comma-separated exact origins)
 
-The auth route is mounted at /api/auth/*. Public sign-up is disabled. A controlled initial operator bootstrap is required after the database migration; do not enable public registration as a workaround.
+The auth route is mounted at /api/auth/*. Public sign-up is disabled. After applying migrations, set ADMIN_USER_EMAIL, ADMIN_USER_NAME, and ADMIN_USER_PASSWORD in the local .env file and run npm run auth:bootstrap once. The script requires a direct Neon endpoint, takes an advisory lock, refuses to add an account if users already exist, and does not expose a public registration route. Remove the temporary password from .env after bootstrap.
 
 ## Cloudflare environments
 
