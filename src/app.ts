@@ -3,6 +3,10 @@ import { sql } from "drizzle-orm";
 import { createDb } from "./db";
 import { createAuth } from "./auth";
 import prospectsRoutes from "./routes/prospects";
+import membersRoutes from "./routes/members";
+import guarantorsRoutes from "./routes/guarantors";
+import partnersRoutes from "./routes/partners";
+import vehiclesRoutes from "./routes/vehicles";
 import { cors } from "hono/cors";
 import type { Bindings } from "./env";
 
@@ -129,6 +133,10 @@ app.get("/health", (context) =>
 );
 
 app.route("/api/v1", prospectsRoutes);
+app.route("/api/v1", membersRoutes);
+app.route("/api/v1", guarantorsRoutes);
+app.route("/api/v1", partnersRoutes);
+app.route("/api/v1", vehiclesRoutes);
 
 app.notFound((context) =>
   context.json(
