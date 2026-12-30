@@ -3,7 +3,9 @@
   "name": "workds-api",
   "main": "src/index.ts",
   "compatibility_date": "2025-12-01",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
   "workers_dev": true,
   "observability": {
     "enabled": true
@@ -17,7 +19,13 @@
         "CORS_ORIGINS": "http://localhost:5173",
         "BETTER_AUTH_URL": "https://workds-api-dev.workds00.workers.dev",
         "AUTH_TRUSTED_ORIGINS": "https://workds-api-dev.workds00.workers.dev"
-      }
+      },
+      "r2_buckets": [
+        {
+          "binding": "FILES",
+          "bucket_name": "workds-api-files-dev"
+        }
+      ]
     },
     "staging": {
       "name": "workds-api-staging",
@@ -27,7 +35,13 @@
         "CORS_ORIGINS": "",
         "BETTER_AUTH_URL": "https://workds-api-staging.workds00.workers.dev",
         "AUTH_TRUSTED_ORIGINS": "https://workds-api-staging.workds00.workers.dev"
-      }
+      },
+      "r2_buckets": [
+        {
+          "binding": "FILES",
+          "bucket_name": "workds-api-files-staging"
+        }
+      ]
     }
   },
   "vars": {
@@ -35,5 +49,11 @@
     "CORS_ORIGINS": "",
     "BETTER_AUTH_URL": "https://workds-api.workds00.workers.dev",
     "AUTH_TRUSTED_ORIGINS": "https://workds-api.workds00.workers.dev"
-  }
+  },
+  "r2_buckets": [
+    {
+      "binding": "FILES",
+      "bucket_name": "workds-api-files-production"
+    }
+  ]
 }
