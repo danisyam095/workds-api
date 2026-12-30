@@ -1,9 +1,10 @@
+import { createUuidV7 } from "../id";
 import { date, foreignKey, index, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { FollowUpMethodEnum, FollowUpOutcomeEnum } from './enums';
 import { prospects } from './prospects';
 
 export const followUps = pgTable('follow_ups', {
-	id: uuid('id').notNull().primaryKey(),
+	id: uuid('id').notNull().primaryKey().$defaultFn(createUuidV7),
 	prospectId: uuid('prospect_id').notNull(),
 	followUpDate: date('follow_up_date', { mode: 'date' }).notNull(),
 	method: FollowUpMethodEnum('method').notNull(),
