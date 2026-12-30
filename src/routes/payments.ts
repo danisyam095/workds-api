@@ -24,11 +24,6 @@ const paymentSchema = z.object({
   notes: z.string().trim().max(1000).nullable().optional(),
 }).strict();
 
-function uniqueViolation(error: unknown) {
-  return typeof error === "object" && error !== null && "code" in error &&
-    (error as { code?: unknown }).code === "23505";
-}
-
 router.post("/installments/:id/payments", async (context) =>
   withOperator(context, async (database) => {
     const scheduleId = z.string().uuid().safeParse(context.req.param("id"));
