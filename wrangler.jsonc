@@ -12,14 +12,16 @@
       "name": "workds-api-dev",
       "workers_dev": true,
       "vars": {
-        "ENVIRONMENT": "development"
+        "ENVIRONMENT": "development",
+        "CORS_ORIGINS": "http://localhost:5173"
       }
     },
     "staging": {
       "name": "workds-api-staging",
       "workers_dev": true,
       "vars": {
-        "ENVIRONMENT": "staging"
+        "ENVIRONMENT": "staging",
+        "CORS_ORIGINS": ""
       }
     }
   },
