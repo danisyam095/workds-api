@@ -405,7 +405,7 @@ router.post("/:id/follow-ups", async (context) =>
         })
         .returning();
 
-      let nextStatus = prospect.status;
+      let nextStatus: typeof prospects.$inferSelect.status = prospect.status;
       if (parsed.data.outcome === "READY_TO_APPLY") {
         nextStatus = "READY_FOR_APPLICATION";
       } else if (
