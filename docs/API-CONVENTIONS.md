@@ -96,3 +96,11 @@ For operations that may be retried and create financial or workflow records, def
 - Additive optional response fields are generally backward-compatible.
 - Renaming or removing fields, changing types, changing business meaning, or changing authentication behavior requires a compatibility plan.
 - Do not change existing response semantics without updating all client skills and tests.
+
+
+## Current authenticated identity
+
+- GET /api/v1/me is implemented as a session check.
+- The server derives the user from the Better Auth session; clients must not send a user ID to identify themselves.
+- A missing or invalid session returns HTTP 401 with error code UNAUTHENTICATED.
+- This endpoint is not evidence that other planned /api/v1 business endpoints exist.
