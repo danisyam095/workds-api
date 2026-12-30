@@ -2,6 +2,14 @@
 
 All endpoints require a valid Better Auth operator session. The API is mounted under `/api/v1`.
 
+## GET /api/v1/contracts
+
+Returns a paginated contract list with decision amount, member, vehicle, and status summary. Optional `status` filter: `ACTIVE` or `PAID_OFF`; `pageSize` supports 20, 50, or 100.
+
+## GET /api/v1/contracts/:id
+
+Returns contract details, approved decision values, member/vehicle snapshot summary, and installment schedules with paid and remaining amounts.
+
 ## POST /api/v1/applications/:id/contract
 
 Manually records a Contract after the operator has confirmed the booking in the external office system.
